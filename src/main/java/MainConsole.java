@@ -17,8 +17,8 @@ public class MainConsole {
     private static ArrayList<IExternalMorphologicalAnalyzer> generateWrappers() {
         ArrayList<IExternalMorphologicalAnalyzer> wrappers = new ArrayList<>();
         //wrappers.add(new ZemberekWrapper());
-        //wrappers.add(new DilbazWrapper(new FsmMorphologicalAnalyzer()));
-        wrappers.add(new ITUWebWrapper());
+        wrappers.add(new DilbazWrapper(new FsmMorphologicalAnalyzer()));
+        //wrappers.add(new ITUWebWrapper());
         //wrappers.add(new TRMorphWrapper("/Users/oguzkeremyildiz/IdeaProjects/TurkishMorphologicalAnalyzerWrappers/TRmorph","Gazete.sh"));
         return  wrappers;
     }
@@ -58,7 +58,7 @@ public class MainConsole {
         ArrayList<IExternalMorphologicalAnalyzer> wrappers = generateWrappers();
         HashSet<String> words = new HashSet<>();
         String absolutePath = "/Users/oguzkeremyildiz/IdeaProjects/TurkishMorphologicalAnalyzerWrappers/Datas/";
-        String fileName = "F_GUD";
+        String fileName = "F_VERB";
         BufferedWriter outfile;
         OutputStreamWriter writer = new OutputStreamWriter(Files.newOutputStream(Paths.get("itu_" + fileName)), StandardCharsets.UTF_8);
         outfile = new BufferedWriter(writer);
