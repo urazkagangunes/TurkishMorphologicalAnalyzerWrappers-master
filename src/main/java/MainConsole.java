@@ -57,7 +57,7 @@ public class MainConsole {
         //wrapper = new ITUWebWrapper();
         ArrayList<IExternalMorphologicalAnalyzer> wrappers = generateWrappers();
         HashSet<String> words = new HashSet<>();
-        String absolutePath = "/Users/oguzkeremyildiz/IdeaProjects/TurkishMorphologicalAnalyzerWrappers/Datas/";
+        String absolutePath = "C:\\Users\\ASUS\\Desktop\\Tübitak\\Morpholacigal Analyzer\\TurkishMorphologicalAnalyzerWrappers-master\\Datas";
         String fileName = "F_VERB";
         BufferedWriter outfile;
         OutputStreamWriter writer = new OutputStreamWriter(Files.newOutputStream(Paths.get("itu_" + fileName)), StandardCharsets.UTF_8);

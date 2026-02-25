@@ -33,7 +33,7 @@ public class GoogleAnalyzerWrapper implements IExternalMorphologicalAnalyzer {
         Path launcherPath = Paths.get(GoogleAnalyzerRootFolder, LauncherFileName);
 
         try {
-            writeInputFile(words, inFilePath);
+            writeInputFileLF(words, inFilePath);
 
             File launcher = launcherPath.toFile();
             if (!launcher.exists()) {
@@ -47,9 +47,14 @@ public class GoogleAnalyzerWrapper implements IExternalMorphologicalAnalyzer {
             String absPath = launcher.getAbsolutePath();
             pb.command("cmd.exe", "/c", absPath, inFileName, outFileName);
 
+            long t0 = System.currentTimeMillis();
             Process p = pb.start();
             String logs = readFully(p.getInputStream());
             int exit = p.waitFor();
+            long t1 = System.currentTimeMillis();
+
+            System.out.println("      [GoogleWrapper] launcher ms=" + (t1 - t0) +
+                    " | batchSize=" + words.size());
 
             if (exit != 0) {
                 throw new IOException("GoogleLauncher exit=" + exit + "\nLOGS:\n" + logs);
@@ -59,22 +64,23 @@ public class GoogleAnalyzerWrapper implements IExternalMorphologicalAnalyzer {
                 throw new IOException("Output file not created: " + outFilePath + "\nLOGS:\n" + logs);
             }
 
-            List<String> lines = Files.readAllLines(outFilePath, StandardCharsets.UTF_8);
-
+            // === PARSE MANTIĞIN AYNEN KORUNDU ===
             Map<String, List<String>> map = new LinkedHashMap<>();
             for (String w : words) map.put(w, new ArrayList<>());
 
-            for (String line : lines) {
-                if (line == null) continue;
-                line = line.trim();
-                if (line.isEmpty()) continue;
+            try (BufferedReader br = Files.newBufferedReader(outFilePath, StandardCharsets.UTF_8)) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    line = line.trim();
+                    if (line.isEmpty()) continue;
 
-                int sp = line.indexOf(' ');
-                if (sp <= 0) continue;
+                    int sp = line.indexOf(' ');
+                    if (sp <= 0) continue;
 
-                String w = line.substring(0, sp).trim();
-                String analysis = line.substring(sp + 1).trim();
-                map.computeIfAbsent(w, k -> new ArrayList<>()).add(analysis);
+                    String w = line.substring(0, sp).trim();
+                    String analysis = line.substring(sp + 1).trim();
+                    map.computeIfAbsent(w, k -> new ArrayList<>()).add(analysis);
+                }
             }
 
             GoogleAnalyzerSegmenter seg = new GoogleAnalyzerSegmenter();
@@ -108,12 +114,13 @@ public class GoogleAnalyzerWrapper implements IExternalMorphologicalAnalyzer {
         }
     }
 
-    private static void writeInputFile(List<String> words, Path filePath) throws IOException {
+    private static void writeInputFileLF(List<String> words, Path filePath) throws IOException {
         Files.createDirectories(filePath.getParent());
-        try (BufferedWriter w = Files.newBufferedWriter(filePath, StandardCharsets.UTF_8)) {
+        try (BufferedWriter w = Files.newBufferedWriter(filePath, StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
             for (int i = 0; i < words.size(); i++) {
                 w.write(words.get(i));
-                if (i + 1 != words.size()) w.newLine();
+                if (i + 1 != words.size()) w.write("\n");
             }
         }
     }
