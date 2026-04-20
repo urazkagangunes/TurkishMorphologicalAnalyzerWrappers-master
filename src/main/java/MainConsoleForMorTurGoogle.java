@@ -13,8 +13,8 @@ public class MainConsoleForMorTurGoogle {
     private static ArrayList<IExternalMorphologicalAnalyzer> generateWrappers() {
         ArrayList<IExternalMorphologicalAnalyzer> wrappers = new ArrayList<>();
 
-        //wrappers.add(new Wrappers.MorTur.MorTurWrapper("C:\\Users\\ASUS\\Desktop\\Tübitak\\MorTur", "MorTurLauncher.bat"));
-        wrappers.add(new Wrappers.GoogleAnalyzer.GoogleAnalyzerWrapper("C:\\Users\\ASUS\\Desktop\\Tübitak\\GoogleAnalyzer", "GoogleLauncher.bat"));
+        wrappers.add(new Wrappers.MorTur.MorTurWrapper("C:\\Users\\ASUS\\Desktop\\Tübitak\\MorTur", "MorTurLauncher.bat"));
+        //wrappers.add(new Wrappers.GoogleAnalyzer.GoogleAnalyzerWrapper("C:\\Users\\ASUS\\Desktop\\Tübitak\\GoogleAnalyzer", "GoogleLauncher.bat"));
 
         return wrappers;
     }

@@ -1,5 +1,3 @@
-import Dictionary.TurkishWordComparator;
-import Dictionary.TxtDictionary;
 import MorphologicalAnalysis.FsmMorphologicalAnalyzer;
 import Tests.TestCaseResult;
 import Tests.TestCasesRunner;
@@ -7,11 +5,8 @@ import Tests.TestSuiteReporter;
 import Wrappers.Dilbaz.DilbazWrapper;
 import Wrappers.IExternalMorphologicalAnalyzer;
 import Wrappers.ITU.ITUWebWrapper;
-import Wrappers.Sak.SakOfflineWrapper;
-import Wrappers.TRMorph.TRMorphWrapper;
-import Wrappers.Zemberek.ZemberekWrapper;
 import com.google.common.collect.Table;
-import Wrappers.GoogleAnalyzer.GoogleAnalyzerWrapper;
+import Wrappers.LlamaTurkish.LlamaTurkishWrapper;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -25,12 +20,15 @@ public class MainExcel {
         List<IExternalMorphologicalAnalyzer> analyzers = new ArrayList<>();
         IExternalMorphologicalAnalyzer dilbaz = new DilbazWrapper(new FsmMorphologicalAnalyzer(10000000));
         analyzers.add(dilbaz);
+        analyzers.add(new LlamaTurkishWrapper("llama3.1:8b"));
         //analyzers.add(new ZemberekWrapper());
         //analyzers.add(new ITUWebWrapper(2000)); //2000: Büyük 2 attr iptal edildiğinde 1-2 saat içinde itü başarıyla çalıştı.
         //analyzers.add((new TRMorphWrapper("C:\\Users\\ASUS\\Desktop\\Tübitak\\TRmorph","WinLauncher.bat")));
         //analyzers.add(new SakOfflineWrapper("Resources\\Sak\\Cases1-parsed.txt"));      //TODO:case3 offline - case'ler çok fazla değişmedi.
         //analyzers.add(new GoogleAnalyzerWrapper("C:\\Users\\ASUS\\Desktop\\Tübitak\\GoogleAnalyzer", "GoogleLauncher.bat"));//Yaklaşık 30 dakika kadar sürüyor
-        analyzers.add(new Wrappers.MorTur.MorTurWrapper("C:\\Users\\ASUS\\Desktop\\Tübitak\\MorTur", "MorTurLauncher.bat"));
+        //analyzers.add(new Wrappers.MorTur.MorTurWrapper("C:\\Users\\ASUS\\Desktop\\Tübitak\\MorTur", "MorTurLauncher.bat"));
+
+
 
         //TestCases
         TestCasesRunner runner = new TestCasesRunner("Resources\\Tests\\cases3.xlsx");
@@ -67,7 +65,8 @@ public class MainExcel {
 
         //Reports
         TestSuiteReporter reporter = new TestSuiteReporter(tables);
-        reporter.ToExcel("Resources\\Tests\\dilbaz-mortur-deneme3-full-2026.xlsx",new String[]{"IS_OA","IS_UU","IS_UUU","IS_BILES","IS_BI_SI","IS_CA","IS_ST","IS_SD","F_SD","F_GUD","F_GUDO","IS_UD","F_UD","IS_KG"});
+        reporter.ToExcel("Resources\\Tests\\zllama-dilbaz.xlsx",new String[]{"IS_OA","IS_UU","IS_UUU","IS_BILES","IS_BI_SI","IS_CA","IS_ST","IS_SD","F_SD","F_GUD","F_GUDO","IS_UD","F_UD","IS_KG"});
+        //
     }
 
     public static void log(String msg){
