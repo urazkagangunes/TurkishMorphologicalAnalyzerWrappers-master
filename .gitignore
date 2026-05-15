@@ -3,3 +3,11 @@
 
 # Project exclude paths
 /target/
+# Large corpus/token files
+Datas/bounwebcorpus.txt
+Datas/cosmos_tokens_freq_ge_5.csv
+Datas/cosmos_unique_tokens.csv
+Datas/lumees_tokens_freq_ge_5.csv
+Datas/lumees_unique_tokens.csv
+Datas/umarigan_tokens_freq_ge_5.csv
+Datas/umarigan_unique_tokens.csv
