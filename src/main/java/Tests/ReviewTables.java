@@ -114,7 +114,8 @@ public final class ReviewTables {
         for (String name : headers.keySet()) {
             StringBuilder out = new StringBuilder(String.join("\t", headers.get(name))).append('\n');
             for (List<Object> row : data.get(name)) {
-                out.append(row.stream().map(Object::toString).collect(Collectors.joining("\t"))).append('\n');
+                out.append(row.stream().map(v -> v.toString().replace("\t", "\\t").replace("\n", "\\n")
+                        .replace("\r", "\\r")).collect(Collectors.joining("\t"))).append('\n');
             }
             Path target = destination.resolve(name.toLowerCase(Locale.ROOT) + ".tsv");
             byte[] content = out.toString().getBytes(StandardCharsets.UTF_8);

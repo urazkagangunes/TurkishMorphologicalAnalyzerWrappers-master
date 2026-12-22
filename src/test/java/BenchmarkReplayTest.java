@@ -65,5 +65,25 @@ public class BenchmarkReplayTest {
                 lines.get(15));
         assertTrue(lines.get(16).startsWith("llama3.1:8b/ZERO\tWITHOUT_IS_OA\t9840\t"));
         assertThrows(java.nio.file.FileAlreadyExistsException.class, () -> MainExcelLlamaParseOnly.score(dir, out, inputs));
+
+        // Only local synthetic records. Exercise the actual comparison command on all 14 groups.
+        Path other = temp.newFolder().toPath();
+        Files.write(other.resolve("manifest.json"), List.of(JSON.toJson(Map.of("mode", "benchmark",
+                "expected", inputs.size(), "sha256", SHA, "analyzer", "synthetic"))));
+        try (BufferedWriter writer = Files.newBufferedWriter(other.resolve("predictions.jsonl"))) {
+            for (Input input : inputs) {
+                writer.write(JSON.toJson(Map.of("id", input.id, "token", input.token, "parses", List.of())));
+                writer.newLine();
+            }
+        }
+        Path comparison = temp.getRoot().toPath().resolve("comparison");
+        MainExcelLlamaParseOnly.main(new String[]{"--tables", comparison.toString(), dir.toString(), other.toString()});
+        assertEquals(29, Files.readAllLines(comparison.resolve("examples.tsv")).size());
+        assertTrue(Files.readAllLines(comparison.resolve("averages.tsv")).contains(
+                "llama3.1:8b/ZERO\tALL\tFIRST\t1\t8239\t0.0121\t11\t14\t0.3497"));
+        assertTrue(Files.readAllLines(comparison.resolve("rankings.tsv")).contains(
+                "COVERAGE\tALL\tmicro\t2\tsynthetic\t0.0"));
+        assertTrue(Files.readAllLines(comparison.resolve("propernames.tsv")).contains(
+                "synthetic\tCOVERAGE\t0\t28900\t0.0\t0\t19060\t0.0\t0\t9840\t0.0"));
     }
 }

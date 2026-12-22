@@ -43,7 +43,7 @@ public final class BenchmarkScore {
         return value == null || value.trim().isEmpty();
     }
 
-    private static String normalize(String value) {
+    public static String normalize(String value) {
         return Normalizer.normalize(value.trim(), Normalizer.Form.NFC).toLowerCase(TURKISH);
     }
 

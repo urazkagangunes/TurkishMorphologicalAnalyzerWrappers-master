@@ -61,7 +61,7 @@ mvn compile exec:java "-Dexec.args=--run qwen ONE_B runs/qwen-one-b"
 python docs/llm/summarize.py runs/qwen-one-b
 ```
 
-Each output directory contains a manifest and a line-delimited record per attempted input. The manifest records the Git revision, source/input dirty flag, Java and Ollama versions, model digest, template, default parameters, request, timeout and expected count. Benchmark runs also record the input hash. Each row stores ID, token, raw Ollama envelope when available, status, expression, root and any error. The runner flushes every record and refuses to overwrite a directory. An API or transport failure interrupts a benchmark after logging the failed case. Preserve incomplete runs separately. The summary script rejects incomplete row counts and repeated IDs.
+The [resumable runner](reviewer-tables.md) records the Git revision, source/input hashes and dirty flag, Java and Ollama versions, model digest, template, default parameters, request, timeout and expected count. Each committed row stores the ID, token, raw Ollama envelope, status, expression, root and any validation error. Repeat the same benchmark command with the same directory to resume. The runner verifies the existing rows before appending. Service failures interrupt the benchmark and leave a separate failure record. The summary script rejects incomplete counts and repeated IDs.
 
 The [adapter](../../src/main/java/Wrappers/LlamaTurkish/LlamaTurkishWrapper.java) uses non-streaming `/api/generate` with JSON mode, temperature 0, top-p 1, seed 42, 2,048 context tokens, 96 generated tokens and no application retries for the paper runner. Model stop parameters are archived where provided. Smoke runs unload after each request. Benchmark runs request 15 minutes of residency.
 

@@ -1,0 +1,15 @@
+id	input	reference	predicate	archived_dilbaz_first_expression	stored_pass
+IS_OA:1	Aada	NA	nonempty array	aada+NOUN+PROP+A3SG+PNON+NOM (1 parses)	1
+IS_UU:5	ahvaller	ahval	any root = ahval	ahval+NOUN+A3PL+PNON+NOM (2 parses)	1
+IS_UUU:1	boller	bol	any root = bol	bol+ADJ^DB+NOUN+ZERO+A3PL+PNON+NOM (2 parses)	1
+IS_BILES:1	adabalıkları	NA	nonempty array	adabalık+NOUN+A3PL+P3PL+NOM (3 parses)	1
+IS_BI_SI:2	acemlaleleri	acemlalesi	any root = acemlalesi or acemlale	acemlale+NOUN+A3PL+P3PL+NOM (3 parses)	1
+IS_CA:1	abanozgiller	NA	nonempty array	abanozgiller+NOUN+A3PL+PNON+NOM (1 parses)	1
+IS_ST:1	addı	ad	any root = ad	ad+NOUN+A3SG+P3SG+NOM (3 parses)	1
+IS_SD:1	abajurculuğu	abajurculuk	any root = abajurculuk	abajurculuk+NOUN+A3SG+P3SG+NOM (2 parses)	1
+F_SD:1	addediyor	addet	any root = addet	addet+VERB+POS+PROG1+A3SG (1 parses)	1
+F_GUD:1	abrıyor	abra	any root = abra	abra+VERB+POS+PROG1+A3SG (1 parses)	1
+F_GUDO:1	diyor	de	any root = de	de+VERB+POS+PROG1+A3SG (1 parses)	1
+IS_UD:1	aczi	aciz	any root = aciz	aciz+ADJ^DB+NOUN+ZERO+A3SG+P3SG+NOM (2 parses)	1
+F_UD:2	buyruluyor	buyur	any root = buyur	buyur+VERB^DB+VERB+PASS+POS+PROG1+A3SG (1 parses)	1
+IS_KG:1	ahengi	ahenk	any root = ahenk	ahenk+NOUN+A3SG+P3SG+NOM (2 parses)	1

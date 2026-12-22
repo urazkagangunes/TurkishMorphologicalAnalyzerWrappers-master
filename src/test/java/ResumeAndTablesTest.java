@@ -50,12 +50,15 @@ public class ResumeAndTablesTest {
     @Test public void interruptedAnalyzerAndSurfaceBatchesResumeWithoutRepeatingSavedInputs() throws Exception {
         Path dir = folder.newFolder().toPath();
         JsonObject meta = manifest();
+        meta.addProperty("commit", "original");
         Stub stub = new Stub();
         assertThrows(IOException.class, () -> BenchmarkRun.run(dir, meta, inputs, null, stub));
         assertFalse(Files.exists(dir.resolve("metrics.tsv")));
         assertEquals(2, Files.readAllLines(dir.resolve("predictions.jsonl")).size());
         Stub after = new Stub();
+        meta.addProperty("commit", "documentation-only-change");
         BenchmarkRun.run(dir, meta, inputs, null, after);
+        assertTrue(Files.readAllLines(dir.resolve("versions.tsv")).get(1).startsWith("stub\toriginal\t"));
         assertEquals(List.of(inputs.get(2).token, "ahengi"), after.called);
         BenchmarkRun.run(dir, meta, inputs, null, after);
         assertEquals(2, after.called.size());

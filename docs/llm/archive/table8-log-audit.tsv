@@ -1,0 +1,13 @@
+list	system	nonblank_rows	distinct_inputs	logged_rows	distinct_logged	distinct_logged_pct	source
+F_VERB	dilbaz	686649	516166	16	16	0.0031	Results/Outputs/dilbaz-fiil.tsv
+F_VERB	zemberek	686649	516166	285249	285249	55.2630	Results/Outputs/zemberek-fiil.tsv
+F_VERB	TRMorph	686649	516166	139852	139852	27.0944	Results/TRMorph-fiil.txt
+F_VERB	sak	686649	516166	277675	277675	53.7957	Results/sak-fiil.txt
+F_VERB	google	686649	516166	95006	76097	14.7427	Results/Outputs/google-fiil.tsv
+F_VERB	mortur	686649	516166	285665	224266	43.4484	Results/Outputs/mortur-fiil3.tsv
+IS_NOUN_ADJ	dilbaz	7376	4500	1	1	0.0222	Results/Outputs/dilbaz-isim.tsv
+IS_NOUN_ADJ	zemberek	7376	4500	619	619	13.7556	Results/Outputs/zemberek-isim.tsv
+IS_NOUN_ADJ	TRMorph	7376	4500	674	674	14.9778	Results/TRMorph-isim.txt
+IS_NOUN_ADJ	sak	7376	4500	354	354	7.8667	Results/sak-isim.txt
+IS_NOUN_ADJ	google	7376	4500	1772	1374	30.5333	Results/Outputs/google-isim.tsv
+IS_NOUN_ADJ	mortur	7376	4500	2957	2049	45.5333	Results/Outputs/mortur-isim3.tsv

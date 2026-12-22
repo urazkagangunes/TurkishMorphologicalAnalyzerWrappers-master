@@ -25,7 +25,10 @@ public class MainExcelLlamaParseOnly {
         if (args.length == 0) {
             System.out.println("--prompts FILE | --smoke DIR | --run llama|qwen|aya CONDITION DIR | --score DIR FILE");
             System.out.println("--analyzer SYSTEM DIR [RESOURCE] | --tables OUT DIR... | --surface SYSTEM FORMAT FILE DIR [RESOURCE]");
+            System.out.println("--suite ROOT SYSTEM... (e.g. dilbaz llama/ZERO qwen/ONE_A)");
             System.out.println("Conditions: " + Arrays.toString(MorphologyPrompt.values()));
+        } else if (args.length >= 3 && args[0].equals("--suite")) {
+            suite(Paths.get(args[1]), Arrays.copyOfRange(args, 2, args.length));
         } else if (args.length >= 3 && args[0].equals("--tables")) {
             List<Input> inputs = benchmarkInputs();
             List<BenchmarkRun> runs = new ArrayList<>();
@@ -65,6 +68,43 @@ public class MainExcelLlamaParseOnly {
         }
     }
 
+    /** Explicit selection only. Validate the whole plan before invoking any system. */
+    private static void suite(Path root, String[] specs) throws Exception {
+        Map<String, String[]> commands = new LinkedHashMap<>();
+        for (String spec : specs) {
+            String[] parts = spec.split("=", 2);
+            String[] model = parts[0].split("/", -1);
+            String label = parts[0].replace('/', '-');
+            String folder = root.resolve(label).toString();
+            String[] cmd;
+            if (model.length == 2 && MODELS.containsKey(model[0]) && parts.length == 1) {
+                cmd = new String[]{"--run", model[0], MorphologyPrompt.valueOf(model[1]).name(), folder};
+            } else if (List.of("dilbaz", "zemberek", "itu").contains(label) && parts.length == 1) {
+                cmd = new String[]{"--analyzer", label, folder};
+            } else if (List.of("sak", "trmorph", "google", "mortur").contains(label)
+                    && parts.length == 2 && Files.isRegularFile(Paths.get(parts[1]))) {
+                cmd = new String[]{"--analyzer", label, folder, parts[1]};
+            } else throw new IllegalArgumentException("Invalid suite entry: " + spec);
+            if (commands.put(label, cmd) != null) throw new IllegalArgumentException("Repeated system: " + label);
+        }
+        Files.createDirectories(root);
+        JsonObject plan = new JsonObject();
+        plan.add("systems", JSON.toJsonTree(specs));
+        plan.addProperty("source_sha256", sourceHash());
+        plan.addProperty("sha256", benchmarkHash());
+        RunJournal.writeOnce(root.resolve("plan.json"), PRETTY.toJson(plan) + "\n");
+        List<Input> inputs = benchmarkInputs();
+        List<BenchmarkRun> runs = new ArrayList<>();
+        for (Map.Entry<String, String[]> entry : commands.entrySet()) {
+            Path dir = root.resolve(entry.getKey());
+            if (!Files.isRegularFile(dir.resolve("tables.xlsx"))) main(entry.getValue());
+            BenchmarkRun run = BenchmarkRun.replay(dir, inputs);
+            run.verifySelection(entry.getValue(), plan.get("source_sha256").getAsString());
+            runs.add(run);
+        }
+        BenchmarkRun.tables(runs).export(root.resolve("comparison"));
+    }
+
     private static List<Input> benchmarkInputs() throws IOException {
         List<Input> inputs = new LlamaParseOnlyRunner(BENCHMARK.toString()).loadInputs();
         if (inputs.size() != 28900) throw new IOException("Unexpected cases3 size: " + inputs.size());
@@ -79,7 +119,13 @@ public class MainExcelLlamaParseOnly {
         BenchmarkRun.replay(dir, inputs).score(output);
     }
 
-    private static IExternalMorphologicalAnalyzer analyzer(JsonObject meta, String name, String resource) throws IOException {
+    private static void library(JsonObject meta, Class<?> source) throws Exception {
+        Path jar = Paths.get(source.getProtectionDomain().getCodeSource().getLocation().toURI());
+        meta.addProperty("artifact", jar.getFileName().toString());
+        if (Files.isRegularFile(jar)) meta.addProperty("artifact_sha256", RunJournal.hash(jar));
+    }
+
+    private static IExternalMorphologicalAnalyzer analyzer(JsonObject meta, String name, String resource) throws Exception {
         meta.addProperty("analyzer", name);
         meta.addProperty("batch", name.equals("itu") ? 1 : 256);
         if (resource != null) {
@@ -98,8 +144,12 @@ public class MainExcelLlamaParseOnly {
             }
         } else {
             switch (name) {
-                case "dilbaz": return new Wrappers.Dilbaz.DilbazWrapper(new MorphologicalAnalysis.FsmMorphologicalAnalyzer());
-                case "zemberek": return new Wrappers.Zemberek.ZemberekWrapper();
+                case "dilbaz":
+                    library(meta, MorphologicalAnalysis.FsmMorphologicalAnalyzer.class);
+                    return new Wrappers.Dilbaz.DilbazWrapper(new MorphologicalAnalysis.FsmMorphologicalAnalyzer());
+                case "zemberek":
+                    library(meta, zemberek.morphology.TurkishMorphology.class);
+                    return new Wrappers.Zemberek.ZemberekWrapper();
                 case "itu":
                     meta.addProperty("requestDelayMs", 2000);
                     return new Wrappers.ITU.ITUWebWrapper(2000);
@@ -135,6 +185,16 @@ public class MainExcelLlamaParseOnly {
         return metadata(meta, "benchmark");
     }
 
+    private static String sourceHash() throws IOException {
+        StringBuilder source = new StringBuilder(RunJournal.hash(Paths.get("pom.xml")));
+        try (java.util.stream.Stream<Path> paths = Files.walk(Paths.get("src/main/java"))) {
+            for (Path file : (Iterable<Path>) paths.filter(p -> p.toString().endsWith(".java")).sorted()::iterator) {
+                source.append(file).append(RunJournal.hash(file));
+            }
+        }
+        return RunJournal.hash(source.toString());
+    }
+
     private static JsonObject metadata(JsonObject meta, String mode) throws Exception {
         meta.addProperty("mode", mode);
         meta.addProperty("journal", 1);
@@ -142,13 +202,7 @@ public class MainExcelLlamaParseOnly {
         meta.addProperty("arch", System.getProperty("os.arch"));
         meta.addProperty("processors", Runtime.getRuntime().availableProcessors());
         meta.addProperty("maxHeap", Runtime.getRuntime().maxMemory());
-        StringBuilder source = new StringBuilder(RunJournal.hash(Paths.get("pom.xml")));
-        try (java.util.stream.Stream<Path> paths = Files.walk(Paths.get("src/main/java"))) {
-            for (Path file : (Iterable<Path>) paths.filter(p -> p.toString().endsWith(".java")).sorted()::iterator) {
-                source.append(file).append(RunJournal.hash(file));
-            }
-        }
-        meta.addProperty("source_sha256", RunJournal.hash(source.toString()));
+        meta.addProperty("source_sha256", sourceHash());
         meta.addProperty("started", Instant.now().toString());
         meta.addProperty("java", System.getProperty("java.version"));
         meta.addProperty("commit", git("rev-parse", "HEAD"));

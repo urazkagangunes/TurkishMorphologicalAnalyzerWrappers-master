@@ -14,6 +14,7 @@ final class RunJournal implements AutoCloseable {
     private final Path dir;
     private final FileChannel lock, log;
     private final BufferedReader prior;
+    final JsonObject original;
     private boolean appending;
 
     static String hash(Path file) throws IOException {
@@ -76,7 +77,9 @@ final class RunJournal implements AutoCloseable {
                 if (!settings(old).equals(settings(manifest))) {
                     throw new IOException("Changed input, system, code or settings. Use a different run directory.");
                 }
-                if (!Files.exists(records) && Files.exists(dir.resolve("metrics.tsv"))) {
+                original = old;
+                if (!Files.exists(records) && (Files.exists(dir.resolve("metrics.tsv"))
+                        || Files.exists(dir.resolve("coverage.tsv")))) {
                     throw new IOException("Missing prediction log in completed run");
                 }
             } else {
@@ -87,6 +90,7 @@ final class RunJournal implements AutoCloseable {
                     }
                 }
                 writeOnce(meta, JSON.toJson(manifest) + "\n");
+                original = manifest;
             }
             log = FileChannel.open(records, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE);
             try {

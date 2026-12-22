@@ -15,7 +15,15 @@ import java.util.List;
 
 public class MainExcel {
 
-    public static void main(String[] args) throws IOException, InterruptedException {
+    public static void main(String[] args) throws Exception {
+        if (args.length == 1 && args[0].equals("--legacy-excel")) {
+            legacyExcel();
+        } else {
+            MainExcelLlamaParseOnly.main(args);
+        }
+    }
+
+    private static void legacyExcel() throws IOException, InterruptedException {
         //Analyzers
         List<IExternalMorphologicalAnalyzer> analyzers = new ArrayList<>();
         IExternalMorphologicalAnalyzer dilbaz = new DilbazWrapper(new FsmMorphologicalAnalyzer(10000000));

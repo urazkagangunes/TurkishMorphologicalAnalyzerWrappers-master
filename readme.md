@@ -23,3 +23,7 @@ commands to reproduce the one-token connectivity check. No full evaluation runs 
 The [shared scoring guide](docs/llm/scoring.md) defines benchmark pass, coverage and
 bare-form recovery for both analyzers and LLMs. It includes the offline replay command,
 the archived checks, the table denominators and a draft paragraph for the paper.
+
+See [resuming experiments and generating paper tables](docs/llm/reviewer-tables.md)
+for the single-system and suite commands, power-loss recovery, automatic Excel and
+TSV exports, archived comparisons and the separate word-list and corpus reports.

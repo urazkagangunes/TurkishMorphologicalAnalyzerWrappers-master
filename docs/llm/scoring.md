@@ -48,14 +48,14 @@ python docs/llm/summarize.py docs/llm/smoke/llama docs/llm/smoke/qwen docs/llm/s
 
 [BenchmarkScoreTest](../../src/test/java/Tests/BenchmarkScoreTest.java) checks false matches, missing outputs, Turkish normalization, the original exception and Excel/TSV agreement. [BenchmarkReplayTest](../../src/test/java/BenchmarkReplayTest.java) exercises all 28,900 IDs with synthetic responses. Its numbers are test fixtures. [LlamaInputsTest](../../src/test/java/Tests/LlamaInputsTest.java) checks sheet sizes, row IDs, Excel keys, token selection and demonstration separation.
 
-For a completed [benchmark run](README.md#inputs-and-scoring-boundaries), the runner generates `metrics.tsv` after closing the prediction log. The following command independently replays the saved raw responses into a fresh file without contacting Ollama. Substitute an existing run directory for `runs/qwen-one-b`. Use the matching scorer revision and retain the original manifest and predictions.
+For a completed [benchmark run](README.md#inputs-and-scoring-boundaries), the runner generates [Excel and TSV tables](reviewer-tables.md) after committing the final prediction. The following command independently replays the saved raw responses into a fresh file without contacting Ollama. Substitute an existing run directory for `runs/qwen-one-b`. Use the matching scorer revision and retain the original manifest and predictions.
 
 ```sh
 mvn compile exec:java "-Dexec.args=--score runs/qwen-one-b runs/qwen-one-b/replayed.tsv"
 python docs/llm/summarize.py runs/qwen-one-b
 ```
 
-Replay checks the workbook hash, mode, expected count, prompt settings, IDs, tokens and decoded predictions. It refuses to overwrite a report. Smoke directories cannot produce benchmark scores. For classical systems, pass the selected wrappers to `TestCasesRunner.RunCase` for each category and export using `TestSuiteReporter.ToExcel`. The legacy `MainExcel` example also invokes Llama and writes a workbook. It is unnecessary for the offline checks. The Excel `Summary` sheet retains original pass counts. The `Metrics` sheet uses the full candidate arrays before exporting the first expression to the case sheets.
+Replay checks the workbook hash, mode, expected count, prompt settings, IDs, tokens and decoded predictions. It refuses to overwrite a report. Smoke directories cannot produce benchmark scores. For classical systems use the [resumable analyzer command](reviewer-tables.md). The optional legacy Excel export preserves its original pass counts in `Summary`. Its `Metrics` sheet uses the full candidate arrays before exporting the first expression to the case sheets.
 
 ## Historical replay check
 
