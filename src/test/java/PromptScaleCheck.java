@@ -31,28 +31,37 @@ public class PromptScaleCheck {
         Prediction no = LlamaTurkishWrapper.decode("{\"done\":true,\"response\":\"{\\\"parsed\\\":false,\\\"expression\\\":\\\"\\\"}\"}");
         Map<String, BenchmarkReport> reports = new LinkedHashMap<>();
         List<PromptSensitivity.Series> series = new ArrayList<>();
+        List<BenchmarkDiagnostics> diagnostics = new ArrayList<>();
         for (String model : MainExcelLlamaParseOnly.MODELS.values()) {
             for (MorphologyPrompt prompt : MorphologyPrompt.values()) {
                 JsonObject meta = new JsonObject();
                 meta.addProperty("digest", "synthetic-" + model);
                 PromptSensitivity.Series run = new PromptSensitivity.Series(model, prompt, meta);
                 BenchmarkReport report = new BenchmarkReport();
+                BenchmarkDiagnostics audit = new BenchmarkDiagnostics(model + "/" + prompt);
                 for (Input input : inputs) {
                     boolean proper = input.CategoryID.equals("IS_OA");
                     Prediction p = (prompt == MorphologyPrompt.ONE_A ? !proper :
                             prompt == MorphologyPrompt.ONE_B || prompt == MorphologyPrompt.ZERO && proper) ? yes : no;
-                    BenchmarkScore score = BenchmarkScore.evaluate(input, p.asAnalysis(input.token));
+                    Wrappers.WordAnalyses analysis = p.asAnalysis(input.token);
+                    BenchmarkScore score = BenchmarkScore.evaluate(input, analysis);
+                    audit.add(input, analysis, score, p);
                     run.add(input, p, score);
                     report.add(input.CategoryID, score);
                 }
                 series.add(run);
+                diagnostics.add(audit);
                 reports.put(model + "/" + prompt, report);
             }
         }
         ReviewTables tables = new ReviewTables(reports);
+        BenchmarkDiagnostics.tables(tables, diagnostics);
         PromptSensitivity.addTables(tables, series);
         Path out = temp.newFolder().toPath();
         tables.export(out);
+        try (Stream<String> rows = Files.lines(out.resolve("casediagnostics.tsv"))) {
+            assertEquals(1 + 21 * 28900, rows.count());
+        }
         try (Stream<String> rows = Files.lines(out.resolve("promptcases.tsv"))) {
             assertEquals(1 + 3 * 28900, rows.count());
         }

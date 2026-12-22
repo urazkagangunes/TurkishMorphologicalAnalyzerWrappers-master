@@ -20,6 +20,7 @@ final class BenchmarkRun {
     private final boolean llm;
     private final String model;
     private final PromptSensitivity.Series promptSeries;
+    private final BenchmarkDiagnostics diagnostics;
     private final BenchmarkReport report = new BenchmarkReport();
     private final Map<String, int[]> statuses = new LinkedHashMap<>();
     private final List<List<Object>> examples = new ArrayList<>();
@@ -42,6 +43,7 @@ final class BenchmarkRun {
             promptSeries = null;
             system = meta.get("analyzer").getAsString();
         }
+        diagnostics = new BenchmarkDiagnostics(system);
     }
 
     private String field(String name) {
@@ -93,6 +95,7 @@ final class BenchmarkRun {
             analysis = new WordAnalyses(input.token, parses);
         }
         BenchmarkScore score = BenchmarkScore.evaluate(input, analysis);
+        diagnostics.add(input, analysis, score, result);
         if (llm) promptSeries.add(input, result, score);
         report.add(input.CategoryID, score);
         // Preselected physical IDs are identical across systems, regardless of their success.
@@ -154,6 +157,7 @@ final class BenchmarkRun {
                 }
                 if (i % 100 == 0 || i == inputs.size()) System.out.println(run.system + " " + i + "/" + inputs.size());
             }
+            run.diagnostics.attempts(dir);
             tables(List.of(run)).export(dir);
         }
     }
@@ -220,6 +224,7 @@ final class BenchmarkRun {
             }
             if (reader.readLine() != null) throw new IOException("Unexpected extra predictions");
         }
+        run.diagnostics.attempts(dir);
         return run;
     }
 
@@ -265,6 +270,7 @@ final class BenchmarkRun {
         tables.add("Examples", List.of("system", "case_id", "input", "reference", "pass_rule",
                 "first_expression", "first_root", "normalized_root", "candidate_count", "pass", "first", "any"), examples);
         if (!rows.isEmpty()) tables.add("Format", header, rows);
+        BenchmarkDiagnostics.tables(tables, runs.stream().map(r -> r.diagnostics).collect(Collectors.toList()));
         List<PromptSensitivity.Series> series = new ArrayList<>();
         for (BenchmarkRun run : runs) if (run.llm) series.add(run.promptSeries);
         PromptSensitivity.addTables(tables, series);

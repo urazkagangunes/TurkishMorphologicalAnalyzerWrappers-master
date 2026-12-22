@@ -15,6 +15,9 @@ public final class ReviewTables {
     private final Map<String, List<String>> headers = new LinkedHashMap<>();
     private final Map<String, Iterable<List<Object>>> data = new LinkedHashMap<>();
     private boolean streamWorkbook;
+    private final Set<String> tsvOnly = new HashSet<>();
+
+    public ReviewTables() { }
 
     public ReviewTables(Map<String, BenchmarkReport> systems) {
         List<List<Object>> metrics = new ArrayList<>(), means = new ArrayList<>(), counts = new ArrayList<>();
@@ -60,6 +63,13 @@ public final class ReviewTables {
         data.put(name, rows);
     }
 
+    /** Keep the complete case ledger separate from the compact matched examples. */
+    public void addTsv(String name, List<String> header, Iterable<List<Object>> rows) {
+        tsvOnly.add(name);
+        headers.put(name, header);
+        data.put(name, rows);
+    }
+
     private static List<List<Object>> rankings(List<List<Object>> means) {
         List<List<Object>> result = new ArrayList<>();
         for (String scope : List.of("ALL", "IS_OA", "WITHOUT_IS_OA")) {
@@ -90,6 +100,7 @@ public final class ReviewTables {
         header.setFillForegroundColor(IndexedColors.DARK_TEAL.getIndex());
         header.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         for (String name : headers.keySet()) {
+            if (tsvOnly.contains(name)) continue;
             Sheet sheet = workbook.createSheet(name);
             List<String> labels = headers.get(name);
             int[] widths = labels.stream().mapToInt(String::length).toArray();
@@ -107,7 +118,10 @@ public final class ReviewTables {
                     Object value = values.get(i);
                     widths[i] = Math.max(widths[i], value.toString().length());
                     if (value instanceof Number) cell.setCellValue(((Number) value).doubleValue());
-                    else cell.setCellValue(value.toString());
+                    else {
+                        String text = value.toString();
+                        cell.setCellValue(text.length() <= 32767 ? text : text.substring(0, 32740) + " [full text in TSV]");
+                    }
                 }
             }
             sheet.createFreezePane(2, 1);

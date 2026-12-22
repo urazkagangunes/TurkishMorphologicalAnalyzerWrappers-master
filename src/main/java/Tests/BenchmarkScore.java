@@ -21,6 +21,9 @@ public final class BenchmarkScore {
     public final boolean firstMatch;
     public final boolean anyMatch;
     public final boolean benchmarkPass;
+    // Original array positions for the audit. -1 means no matching root or no reference.
+    public final int normalizedIndex;
+    public final int oracleIndex;
 
     public static boolean hasReference(String category) {
         if (!CATEGORIES.contains(category)) throw new IllegalArgumentException("Unsupported category: " + category);
@@ -67,24 +70,25 @@ public final class BenchmarkScore {
         // The legacy coverage-only oracle tested array length, even for placeholder slots.
         boolean pass = !hasReference && parses != null && parses.length > 0;
         int count = 0;
-        boolean first = false;
-        boolean any = false;
+        int normalized = -1, oracle = -1;
         if (parses != null) {
             for (int i = 0; i < parses.length; i++) {
                 WordParse parse = parses[i];
                 if (!usable(parse)) continue;
                 count++;
                 if (!hasReference || blank(parse.Root)) continue;
-                if (parse.Root.equals(reference) || parse.Root.equals(alternate)) pass = true;
-                if (expected.equals(normalize(parse.Root))) {
-                    any = true;
-                    if (i == 0) first = true;
+                if (oracle < 0 && (parse.Root.equals(reference) || parse.Root.equals(alternate))) {
+                    pass = true;
+                    oracle = i;
                 }
+                if (normalized < 0 && expected.equals(normalize(parse.Root))) normalized = i;
             }
         }
         candidates = count;
-        firstMatch = first;
-        anyMatch = any;
+        normalizedIndex = normalized;
+        oracleIndex = oracle;
+        firstMatch = normalized == 0;
+        anyMatch = normalized >= 0;
         benchmarkPass = pass;
     }
 }

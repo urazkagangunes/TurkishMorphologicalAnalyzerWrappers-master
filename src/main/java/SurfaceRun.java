@@ -10,12 +10,14 @@ final class SurfaceRun {
     private final int size;
     private final IExternalMorphologicalAnalyzer analyzer;
     private final RunJournal journal;
+    private final boolean keepExamples;
     private final List<String> words = new ArrayList<>();
 
     private SurfaceRun(JsonObject meta, IExternalMorphologicalAnalyzer analyzer, RunJournal journal) {
         this.size = meta.get("batch").getAsInt();
         this.analyzer = analyzer;
         this.journal = journal;
+        this.keepExamples = "lines".equals(meta.get("format").getAsString());
     }
 
     static void run(Path dir, JsonObject meta, String format, Path file, IExternalMorphologicalAnalyzer analyzer)
@@ -24,6 +26,7 @@ final class SurfaceRun {
         meta.addProperty("input", file.getFileName().toString());
         meta.addProperty("sha256", RunJournal.hash(file));
         meta.addProperty("format", format);
+        if (format.equals("lines")) meta.addProperty("word_list_evidence", 1);
         try (RunJournal journal = new RunJournal(dir, meta); BufferedReader in = Files.newBufferedReader(file)) {
             SurfaceRun run = new SurfaceRun(meta, analyzer, journal);
             boolean first = true;
@@ -62,11 +65,18 @@ final class SurfaceRun {
             WordAnalyses[] batch = BenchmarkRun.analyze(analyzer, words, journal, Long.toString(n + 1));
             long duration = System.nanoTime() - start;
             JsonArray missing = new JsonArray();
+            JsonArray examples = new JsonArray();
             long parses = 0;
             for (int i = 0; i < batch.length; i++) {
                 int count = Tests.BenchmarkScore.candidateCount(batch[i]);
                 parses += count;
                 if (count == 0) missing.add(n + i + 1);
+                if (keepExamples) {
+                    JsonObject record = new JsonObject();
+                    record.addProperty("token", words.get(i));
+                    record.add("parses", BenchmarkRun.JSON.toJsonTree(batch[i].Parses));
+                    examples.add(record);
+                }
             }
             row = new JsonObject();
             row.addProperty("first", n + 1);
@@ -75,10 +85,14 @@ final class SurfaceRun {
             row.addProperty("analyzer_ns", duration);
             row.addProperty("candidates", parses);
             row.add("unparsed_ids", missing);
+            if (keepExamples) row.add("records", examples);
             journal.append(row);
         }
         if (row.get("first").getAsLong() != n + 1 || row.get("n").getAsInt() != words.size()
                 || !key.equals(row.get("input_sha256").getAsString())) throw new IOException("Mismatched input batch");
+        if (keepExamples && (!row.has("records") || row.getAsJsonArray("records").size() != words.size())) {
+            throw new IOException("Missing word-list evidence");
+        }
         batches++;
         n += words.size();
         covered += words.size() - row.getAsJsonArray("unparsed_ids").size();

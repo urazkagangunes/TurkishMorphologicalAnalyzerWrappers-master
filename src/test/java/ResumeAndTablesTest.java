@@ -60,6 +60,10 @@ public class ResumeAndTablesTest {
         BenchmarkRun.run(dir, meta, inputs, null, after);
         assertTrue(Files.readAllLines(dir.resolve("versions.tsv")).get(1).startsWith("stub\toriginal\t"));
         assertEquals(List.of(inputs.get(2).token, "ahengi"), after.called);
+        List<String> attempts = Files.readAllLines(dir.resolve("failedattempts.tsv"));
+        assertEquals(2, attempts.size());
+        assertTrue(attempts.get(1).contains("\tWRAPPER_ERROR\tIS_OA:3\t2\t"));
+        assertEquals(5, Files.readAllLines(dir.resolve("casediagnostics.tsv")).size());
         BenchmarkRun.run(dir, meta, inputs, null, after);
         assertEquals(2, after.called.size());
         assertTrue(Files.readAllLines(dir.resolve("averages.tsv")).contains(
@@ -107,6 +111,8 @@ public class ResumeAndTablesTest {
             return LlamaTurkishWrapper.decode("{\"done\":true,\"response\":\"{\\\"parsed\\\":true,\\\"expression\\\":\\\"ahenk+NOUN\\\"}\"}");
         }, null);
         assertEquals(List.of(inputs.get(2).token, "ahengi"), retried);
+        assertTrue(Files.readAllLines(dir.resolve("failedattempts.tsv")).get(1).contains("\tAPI_ERROR\tIS_OA:3\t1\t"));
+        assertEquals(5, Files.readAllLines(dir.resolve("casediagnostics.tsv")).size());
         assertEquals(4, Files.readAllLines(log).size());
         try (java.util.stream.Stream<Path> files = Files.list(dir)) {
             assertEquals(1, files.filter(p -> p.getFileName().toString().startsWith("interrupted-")).count());
