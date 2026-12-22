@@ -19,3 +19,7 @@ Open `pom.xml` as a Maven project in IntelliJ IDEA and select a Java 17 project 
 Run `mvn test` for the offline checks. The [LLM reproduction guide](docs/llm/README.md)
 lists the three local Ollama models, seven prompt conditions, benchmark provenance and
 commands to reproduce the one-token connectivity check. No full evaluation runs by default.
+
+The [shared scoring guide](docs/llm/scoring.md) defines benchmark pass, coverage and
+bare-form recovery for both analyzers and LLMs. It includes the offline replay command,
+the archived checks, the table denominators and a draft paragraph for the paper.
