@@ -86,6 +86,11 @@ mvn compile exec:java "-Dexec.args=--tables runs/replay-a runs/dilbaz runs/qwen-
 | Candidates | Unparsed counts and percentages, candidate totals, mean candidates per input and covered input, multiple-candidate counts and rates |
 | Format | LLM diagnostic counts including abstentions, malformed JSON, rejected schema, rejected expressions and truncation, plus completion and conditional rates |
 | Rankings | Comparison of at least two systems for coverage, benchmark pass and first/any bare-form recovery. Ties share a rank at the displayed precision. |
+| PromptSets, Sensitivity, PromptMacro | Completeness and fixed-shot A/B/C statistics by case and category weighting |
+| PairedChanges, NameEffect, PromptCases | Gains and losses on matched IDs, contribution of proper names, and case-level outcomes for every available condition |
+
+See [sensitivity to demonstration selection](prompt-sensitivity.md) for the exact contrasts,
+conditions needed for each sheet and the offline command for an existing seven-condition suite.
 
 Micro percentages use summed hits divided by summed eligible cases. Macro percentages give each category with a nonzero denominator equal weight, using unrounded category rates. The primary reference-based rates use 11 categories. No reference is available for IS_OA, IS_BILES or IS_CA. Conditional measures can have fewer contributing categories. Missing denominators are marked `NA`. The first candidate is the first returned entry. Multiple candidates measure ambiguity or output volume and cannot independently establish overgeneration.
 

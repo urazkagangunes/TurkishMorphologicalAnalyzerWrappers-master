@@ -32,6 +32,9 @@ python docs/llm/summarize.py docs/llm/smoke/llama docs/llm/smoke/qwen docs/llm/s
 
 ## Controlled prompt comparison
 
+The [sensitivity analysis](prompt-sensitivity.md) pairs outcomes within the same model.
+It includes an offline comparison command, output definitions and a draft methods paragraph.
+
 [The exported prompts](prompts.json) contain the complete system message, every demonstration with its expected output and the user template for each condition. Substitute the surface token for `{{TOKEN}}` once. Native chat templates and inherited model parameters are in each manifest. Use the shared system message and the same ordered examples for all models.
 
 | Condition | A | B | C |

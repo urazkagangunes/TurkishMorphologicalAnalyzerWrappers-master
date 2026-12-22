@@ -3,6 +3,7 @@ package Tests;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -12,7 +13,8 @@ import java.util.stream.Collectors;
 /** Pass only systems evaluated on the same physical case IDs. */
 public final class ReviewTables {
     private final Map<String, List<String>> headers = new LinkedHashMap<>();
-    private final Map<String, List<List<Object>>> data = new LinkedHashMap<>();
+    private final Map<String, Iterable<List<Object>>> data = new LinkedHashMap<>();
+    private boolean streamWorkbook;
 
     public ReviewTables(Map<String, BenchmarkReport> systems) {
         List<List<Object>> metrics = new ArrayList<>(), means = new ArrayList<>(), counts = new ArrayList<>();
@@ -51,6 +53,13 @@ public final class ReviewTables {
         data.put(name, rows);
     }
 
+    /** Re-read this iterable for the workbook without retaining millions of detail cells. */
+    public void addDetail(String name, List<String> header, Iterable<List<Object>> rows) {
+        streamWorkbook = true;
+        headers.put(name, header);
+        data.put(name, rows);
+    }
+
     private static List<List<Object>> rankings(List<List<Object>> means) {
         List<List<Object>> result = new ArrayList<>();
         for (String scope : List.of("ALL", "IS_OA", "WITHOUT_IS_OA")) {
@@ -83,6 +92,7 @@ public final class ReviewTables {
         for (String name : headers.keySet()) {
             Sheet sheet = workbook.createSheet(name);
             List<String> labels = headers.get(name);
+            int[] widths = labels.stream().mapToInt(String::length).toArray();
             Row head = sheet.createRow(0);
             for (int i = 0; i < labels.size(); i++) {
                 Cell cell = head.createCell(i);
@@ -95,6 +105,7 @@ public final class ReviewTables {
                 for (int i = 0; i < values.size(); i++) {
                     Cell cell = row.createCell(i);
                     Object value = values.get(i);
+                    widths[i] = Math.max(widths[i], value.toString().length());
                     if (value instanceof Number) cell.setCellValue(((Number) value).doubleValue());
                     else cell.setCellValue(value.toString());
                 }
@@ -102,8 +113,7 @@ public final class ReviewTables {
             sheet.createFreezePane(2, 1);
             sheet.setAutoFilter(new CellRangeAddress(0, index-1, 0, labels.size()-1));
             for (int i = 0; i < labels.size(); i++) {
-                sheet.autoSizeColumn(i);
-                sheet.setColumnWidth(i, Math.min(16000, sheet.getColumnWidth(i) + 1100));
+                sheet.setColumnWidth(i, Math.min(16000, (widths[i] + 5) * 256));
             }
         }
     }
@@ -112,28 +122,41 @@ public final class ReviewTables {
     public void export(Path destination) throws IOException {
         Files.createDirectories(destination);
         for (String name : headers.keySet()) {
-            StringBuilder out = new StringBuilder(String.join("\t", headers.get(name))).append('\n');
-            for (List<Object> row : data.get(name)) {
-                out.append(row.stream().map(v -> v.toString().replace("\t", "\\t").replace("\n", "\\n")
-                        .replace("\r", "\\r")).collect(Collectors.joining("\t"))).append('\n');
-            }
             Path target = destination.resolve(name.toLowerCase(Locale.ROOT) + ".tsv");
-            byte[] content = out.toString().getBytes(StandardCharsets.UTF_8);
-            if (Files.exists(target)) {
-                if (!Arrays.equals(content, Files.readAllBytes(target))) throw new IOException("Different table: " + target);
-                continue;
+            boolean exists = Files.exists(target);
+            Path tmp = exists ? null : Files.createTempFile(destination, "table-", ".part");
+            try (BufferedWriter out = exists ? null : Files.newBufferedWriter(tmp, StandardCharsets.UTF_8);
+                 BufferedReader prior = exists ? Files.newBufferedReader(target, StandardCharsets.UTF_8) : null) {
+                line(String.join("\t", headers.get(name)), out, prior, target);
+                for (List<Object> row : data.get(name)) {
+                    line(row.stream().map(v -> v.toString().replace("\t", "\\t").replace("\n", "\\n")
+                            .replace("\r", "\\r")).collect(Collectors.joining("\t")), out, prior, target);
+                }
+                if (prior != null && prior.readLine() != null) throw new IOException("Extra rows: " + target);
             }
-            Path tmp = Files.createTempFile(destination, "table-", ".part");
-            Files.write(tmp, content);
-            Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE);
+            if (!exists) Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE);
         }
         Path excel = destination.resolve("tables.xlsx");
         if (Files.exists(excel)) return;
         Path tmp = Files.createTempFile(destination, "book-", ".part");
-        try (Workbook book = new XSSFWorkbook(); OutputStream stream = Files.newOutputStream(tmp)) {
+        SXSSFWorkbook streaming = streamWorkbook ? new SXSSFWorkbook(128) : null;
+        if (streaming != null) streaming.setCompressTempFiles(true);
+        try (Workbook book = streamWorkbook ? streaming : new XSSFWorkbook();
+             OutputStream stream = Files.newOutputStream(tmp)) {
             sheets(book);
             book.write(stream);
+        } finally {
+            if (streaming != null) streaming.dispose();
         }
         Files.move(tmp, excel, StandardCopyOption.ATOMIC_MOVE);
+    }
+
+    private static void line(String text, BufferedWriter out, BufferedReader prior, Path target) throws IOException {
+        if (prior != null) {
+            if (!text.equals(prior.readLine())) throw new IOException("Different table: " + target);
+        } else {
+            out.write(text);
+            out.write('\n');
+        }
     }
 }

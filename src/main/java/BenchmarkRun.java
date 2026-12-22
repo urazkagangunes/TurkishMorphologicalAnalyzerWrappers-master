@@ -19,6 +19,7 @@ final class BenchmarkRun {
     private final JsonObject manifest;
     private final boolean llm;
     private final String model;
+    private final PromptSensitivity.Series promptSeries;
     private final BenchmarkReport report = new BenchmarkReport();
     private final Map<String, int[]> statuses = new LinkedHashMap<>();
     private final List<List<Object>> examples = new ArrayList<>();
@@ -35,8 +36,10 @@ final class BenchmarkRun {
                 throw new IOException("Unrecognized model or prompt settings");
             }
             system = adapter.systemName();
+            promptSeries = new PromptSensitivity.Series(model, condition, meta);
         } else {
             model = null;
+            promptSeries = null;
             system = meta.get("analyzer").getAsString();
         }
     }
@@ -66,11 +69,12 @@ final class BenchmarkRun {
             throw new IOException("Unexpected ID or token at " + input.id);
         }
         WordAnalyses analysis;
+        Prediction result = null;
         if (llm) {
             JsonObject saved = row.getAsJsonObject("prediction");
             if (!saved.has("raw")) throw new IOException("Missing response at " + input.id);
             String raw = saved.get("raw").getAsString();
-            Prediction result = LlamaTurkishWrapper.decode(raw);
+            result = LlamaTurkishWrapper.decode(raw);
             if (result.status == Status.API_ERROR || result.status == Status.TRANSPORT_ERROR
                     || !JSON.toJsonTree(result).equals(saved)) {
                 throw new IOException("Failed or inconsistent prediction at " + input.id);
@@ -89,6 +93,7 @@ final class BenchmarkRun {
             analysis = new WordAnalyses(input.token, parses);
         }
         BenchmarkScore score = BenchmarkScore.evaluate(input, analysis);
+        if (llm) promptSeries.add(input, result, score);
         report.add(input.CategoryID, score);
         // Preselected physical IDs are identical across systems, regardless of their success.
         int example = input.CategoryID.equals("IS_UU") ? 5
@@ -227,6 +232,7 @@ final class BenchmarkRun {
         List<String> header = new ArrayList<>(List.of("system", "group", "n", "complete_json", "schema_ok",
                 "complete_json_pct", "schema_ok_pct", "analysis_given_schema_pct"));
         for (Status status : Status.values()) header.add(status.name());
+        header.addAll(List.of("analysis_pct", "abstained_pct"));
         List<List<Object>> rows = new ArrayList<>();
         for (BenchmarkRun run : runs) {
             if (reports.put(run.system, run.report) != null) throw new IOException("Duplicate system: " + run.system);
@@ -238,6 +244,8 @@ final class BenchmarkRun {
                 List<Object> row = new ArrayList<>(List.of(run.system, group, n, valid, schema,
                         pct(valid, n), pct(schema, n), pct(analyzed, schema)));
                 for (int count : c) row.add(count);
+                row.add(pct(analyzed, n));
+                row.add(pct(c[Status.ABSTAINED.ordinal()], n));
                 rows.add(row);
             });
         }
@@ -257,6 +265,9 @@ final class BenchmarkRun {
         tables.add("Examples", List.of("system", "case_id", "input", "reference", "pass_rule",
                 "first_expression", "first_root", "normalized_root", "candidate_count", "pass", "first", "any"), examples);
         if (!rows.isEmpty()) tables.add("Format", header, rows);
+        List<PromptSensitivity.Series> series = new ArrayList<>();
+        for (BenchmarkRun run : runs) if (run.llm) series.add(run.promptSeries);
+        PromptSensitivity.addTables(tables, series);
         return tables;
     }
 

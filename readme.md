@@ -27,3 +27,6 @@ the archived checks, the table denominators and a draft paragraph for the paper.
 See [resuming experiments and generating paper tables](docs/llm/reviewer-tables.md)
 for the single-system and suite commands, power-loss recovery, automatic Excel and
 TSV exports, archived comparisons and the separate word-list and corpus reports.
+
+The [prompt sensitivity guide](docs/llm/prompt-sensitivity.md) explains the automatic
+A/B/C comparisons, paired changes, proper-name effects and offline export checks.
