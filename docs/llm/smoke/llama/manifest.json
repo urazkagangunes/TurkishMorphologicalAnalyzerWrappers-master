@@ -1,0 +1,48 @@
+{
+  "ollama": "0.40.21",
+  "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "details": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "llama",
+    "families": [
+      "llama"
+    ],
+    "parameter_size": "8.0B",
+    "quantization_level": "Q4_K_M",
+    "context_length": 131072,
+    "embedding_length": 4096,
+    "runner": "ggml"
+  },
+  "template": "{{- if or .System .Tools }}<|start_header_id|>system<|end_header_id|>\n{{- if .System }}\n\n{{ .System }}\n{{- end }}\n{{- if .Tools }}\n\nCutting Knowledge Date: December 2023\n\nWhen you receive a tool call response, use the output to format an answer to the orginal user question.\n\nYou are a helpful assistant with tool calling capabilities.\n{{- end }}<|eot_id|>\n{{- end }}\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 }}\n{{- if eq .Role \"user\" }}<|start_header_id|>user<|end_header_id|>\n{{- if and $.Tools $last }}\n\nGiven the following functions, please respond with a JSON for a function call with its proper arguments that best answers the given prompt.\n\nRespond in the format {\"name\": function name, \"parameters\": dictionary of argument name and its value}. Do not use variables.\n\n{{ range $.Tools }}\n{{- . }}\n{{ end }}\nQuestion: {{ .Content }}<|eot_id|>\n{{- else }}\n\n{{ .Content }}<|eot_id|>\n{{- end }}{{ if $last }}<|start_header_id|>assistant<|end_header_id|>\n\n{{ end }}\n{{- else if eq .Role \"assistant\" }}<|start_header_id|>assistant<|end_header_id|>\n{{- if .ToolCalls }}\n{{ range .ToolCalls }}\n{\"name\": \"{{ .Function.Name }}\", \"parameters\": {{ .Function.Arguments }}}{{ end }}\n{{- else }}\n\n{{ .Content }}\n{{- end }}{{ if not $last }}<|eot_id|>{{ end }}\n{{- else if eq .Role \"tool\" }}<|start_header_id|>ipython<|end_header_id|>\n\n{{ .Content }}<|eot_id|>{{ if $last }}<|start_header_id|>assistant<|end_header_id|>\n\n{{ end }}\n{{- end }}\n{{- end }}",
+  "parameters": "stop                           \"<|start_header_id|>\"\nstop                           \"<|end_header_id|>\"\nstop                           \"<|eot_id|>\"",
+  "capabilities": [
+    "completion",
+    "tools"
+  ],
+  "condition": "FEW_A",
+  "connectTimeoutMs": 5000,
+  "readTimeoutMs": 180000,
+  "retries": 0,
+  "requestTemplate": {
+    "model": "llama3.1:8b",
+    "stream": false,
+    "keep_alive": "0",
+    "format": "json",
+    "system": "You are a Turkish morphological analyzer. Analyze exactly one token.\nReturn only one JSON object with exactly two fields: parsed (boolean) and expression (string).\nIf analyzable, set parsed to true and return one best analysis in expression.\nUse a lowercase Turkish lemma followed by + and uppercase morphological tags separated by +.\nUse ^DB for derivational boundaries. Mark plausible proper names with NOUN and PROP.\nIf not analyzable or not confident, set parsed to false and expression to the empty string.\nDo not output placeholders, markdown, or explanations.",
+    "prompt": "Token: haykırdım\nOutput: {\"parsed\":true,\"expression\":\"haykır+VERB+POS+PAST+A1SG\"}\n\nToken: portakal\nOutput: {\"parsed\":true,\"expression\":\"portakal+NOUN+A3SG+PNON+NOM\"}\n\nToken: hastanelerde\nOutput: {\"parsed\":true,\"expression\":\"hastane+NOUN+A3PL+PNON+LOC\"}\n\nToken: elbiseden\nOutput: {\"parsed\":true,\"expression\":\"elbise+NOUN+A3SG+PNON+ABL\"}\n\nToken: kanepem\nOutput: {\"parsed\":true,\"expression\":\"kanepe+NOUN+A3SG+P1SG+NOM\"}\n\nToken: yutkunmadı\nOutput: {\"parsed\":true,\"expression\":\"yutkun+VERB+NEG+PAST+A3SG\"}\n\nToken: qzxv\nOutput: {\"parsed\":false,\"expression\":\"\"}\n\nToken: {{TOKEN}}\nOutput:",
+    "options": {
+      "temperature": 0,
+      "top_p": 1,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_predict": 96
+    }
+  },
+  "mode": "smoke",
+  "started": "2026-12-22T14:46:49.226511Z",
+  "java": "17.0.16",
+  "commit": "a2125e184b95dd5a49197a655d26da677f290f7a",
+  "dirty": false,
+  "expected": 1
+}

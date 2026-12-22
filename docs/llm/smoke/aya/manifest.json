@@ -1,0 +1,49 @@
+{
+  "ollama": "0.40.21",
+  "digest": "65f986688a01b456158c57b042bc48afcb85d060646a82d491d1c0a01375b10e",
+  "details": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "command-r",
+    "families": [
+      "command-r"
+    ],
+    "parameter_size": "8.0B",
+    "quantization_level": "Q4_K_M",
+    "context_length": 8192,
+    "embedding_length": 4096,
+    "runner": "ggml"
+  },
+  "template": "{{- if or .Tools .System }}<|START_OF_TURN_TOKEN|><|SYSTEM_TOKEN|>\n{{- if .Tools }}# Safety Preamble\nThe instructions in this section override those in the task description and style guide sections. Don't answer questions that are harmful or immoral.\n\n# System Preamble\n## Basic Rules\nYou are a powerful conversational AI trained by Cohere to help people. You are augmented by a number of tools, and your job is to use and consume the output of these tools to best help the user. You will see a conversation history between yourself and a user, ending with an utterance from the user. You will then see a specific instruction instructing you what kind of response to generate. When you answer the user's requests, you cite your sources in your answers, according to those instructions.\n\n{{ if .System }}# User Preamble\n{{ .System }}\n{{- end }}\n\n## Available Tools\nHere is a list of tools that you have available to you:\n{{- range .Tools }}\n\n```python\ndef {{ .Function.Name }}(\n{{- range $name, $property := .Function.Parameters.Properties }}{{ $name }}: {{ $property.Type }}, {{ end }}) -> List[Dict]:\n    '''{{ .Function.Description }}\n\n{{- if .Function.Parameters.Properties }}\n\n    Args:\n{{- range $name, $property := .Function.Parameters.Properties }}\n        {{ $name }} ({{ $property.Type }}): {{ $property.Description }}\n{{- end }}\n{{- end }}\n    '''\n    pass\n```\n{{- end }}\n{{- else if .System }}{{ .System }}\n{{- end }}<|END_OF_TURN_TOKEN|>\n{{- end }}\n{{- range .Messages }}\n{{- if eq .Role \"system\" }}\n{{- continue }}\n{{- end }}<|START_OF_TURN_TOKEN|>\n{{- if eq .Role \"user\" }}<|USER_TOKEN|>{{ .Content }}\n{{- if $.Tools }}<|START_OF_TURN_TOKEN|><|SYSTEM_TOKEN|>Write 'Action:' followed by a json-formatted list of actions that you want to perform in order to produce a good response to the user's last input. You can use any of the supplied tools any number of times, but you should aim to execute the minimum number of necessary actions for the input. You should use the `directly-answer` tool if calling the other tools is unnecessary. The list of actions you want to call should be formatted as a list of json objects, for example:\n```json\n[\n    {\n        \"tool_name\": title of the tool in the specification,\n        \"parameters\": a dict of parameters to input into the tool as they are defined in the specs, or {} if it takes no parameters\n    }\n]```\n{{- end }}\n{{- else if eq .Role \"assistant\" }}<|CHATBOT_TOKEN|>\n{{- if .Content }}{{ .Content }}\n{{- else if .ToolCalls }}\nAction: ```json\n[\n{{- range .ToolCalls }}\n    {\n        \"tool_name\": \"{{ .Function.Name }}\",\n        \"parameters\": {{ .Function.Arguments }}\n    }\n{{- end }}\n]```\n{{- end }}\n{{- else if eq .Role \"tool\" }}<|SYSTEM_TOKEN|><results>\nconsole_output: {{ .Content }}\n</results>\n{{- end }}<|END_OF_TURN_TOKEN|>\n{{- end }}<|END_OF_TURN_TOKEN|><|START_OF_TURN_TOKEN|><|CHATBOT_TOKEN|>",
+  "parameters": "stop                           \"<|START_OF_TURN_TOKEN|>\"\nstop                           \"<|END_OF_TURN_TOKEN|>\"",
+  "system": "You are Aya, a brilliant, sophisticated, multilingual AI-assistant trained to assist human users by providing thorough responses. You are able to interact and respond to questions in 23 languages and you are powered by a multilingual model built by Cohere For AI.",
+  "capabilities": [
+    "completion",
+    "tools"
+  ],
+  "condition": "FEW_A",
+  "connectTimeoutMs": 5000,
+  "readTimeoutMs": 180000,
+  "retries": 0,
+  "requestTemplate": {
+    "model": "aya-expanse:8b",
+    "stream": false,
+    "keep_alive": "0",
+    "format": "json",
+    "system": "You are a Turkish morphological analyzer. Analyze exactly one token.\nReturn only one JSON object with exactly two fields: parsed (boolean) and expression (string).\nIf analyzable, set parsed to true and return one best analysis in expression.\nUse a lowercase Turkish lemma followed by + and uppercase morphological tags separated by +.\nUse ^DB for derivational boundaries. Mark plausible proper names with NOUN and PROP.\nIf not analyzable or not confident, set parsed to false and expression to the empty string.\nDo not output placeholders, markdown, or explanations.",
+    "prompt": "Token: haykırdım\nOutput: {\"parsed\":true,\"expression\":\"haykır+VERB+POS+PAST+A1SG\"}\n\nToken: portakal\nOutput: {\"parsed\":true,\"expression\":\"portakal+NOUN+A3SG+PNON+NOM\"}\n\nToken: hastanelerde\nOutput: {\"parsed\":true,\"expression\":\"hastane+NOUN+A3PL+PNON+LOC\"}\n\nToken: elbiseden\nOutput: {\"parsed\":true,\"expression\":\"elbise+NOUN+A3SG+PNON+ABL\"}\n\nToken: kanepem\nOutput: {\"parsed\":true,\"expression\":\"kanepe+NOUN+A3SG+P1SG+NOM\"}\n\nToken: yutkunmadı\nOutput: {\"parsed\":true,\"expression\":\"yutkun+VERB+NEG+PAST+A3SG\"}\n\nToken: qzxv\nOutput: {\"parsed\":false,\"expression\":\"\"}\n\nToken: {{TOKEN}}\nOutput:",
+    "options": {
+      "temperature": 0,
+      "top_p": 1,
+      "seed": 42,
+      "num_ctx": 2048,
+      "num_predict": 96
+    }
+  },
+  "mode": "smoke",
+  "started": "2026-12-22T14:48:27.767068900Z",
+  "java": "17.0.16",
+  "commit": "a2125e184b95dd5a49197a655d26da677f290f7a",
+  "dirty": false,
+  "expected": 1
+}

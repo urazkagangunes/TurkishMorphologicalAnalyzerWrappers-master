@@ -10,5 +10,12 @@ This repository abstracts these components and introduces extensible interfaces 
 
 ### Prerequisites
 
-- Java Development Kit (JDK) 8 or higher
-- Maven
+- JDK 17 for the tested build (Maven targets Java 10)
+- Maven 3.9
+
+### Turkish LLM revision
+
+Open `pom.xml` as a Maven project in IntelliJ IDEA and select a Java 17 project SDK.
+Run `mvn test` for the offline checks. The [LLM reproduction guide](docs/llm/README.md)
+lists the three local Ollama models, seven prompt conditions, benchmark provenance and
+commands to reproduce the one-token connectivity check. No full evaluation runs by default.
