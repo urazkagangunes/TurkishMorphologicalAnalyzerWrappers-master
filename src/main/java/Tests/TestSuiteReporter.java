@@ -7,7 +7,6 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.io.*;
 import java.util.Hashtable;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import Wrappers.WordParse;
 
@@ -112,27 +111,7 @@ public class TestSuiteReporter {
         log("Building Summary sheet...");
         BuildSummarySheet(workbook,headerCellStyle);
 
-        Sheet metrics = workbook.createSheet("Metrics");
-        Row header = metrics.createRow(0);
-        for (int i = 0; i < BenchmarkReport.HEADER.size(); i++) {
-            Cell cell = header.createCell(i);
-            cell.setCellValue(BenchmarkReport.HEADER.get(i));
-            cell.setCellStyle(headerCellStyle);
-        }
-        int index = 1;
-        for (Map.Entry<String, BenchmarkReport> entry : reports.entrySet()) {
-            for (List<Object> values : entry.getValue().rows(entry.getKey())) {
-                Row row = metrics.createRow(index++);
-                for (int i = 0; i < values.size(); i++) {
-                    Cell cell = row.createCell(i);
-                    Object value = values.get(i);
-                    if (value instanceof Number) cell.setCellValue(((Number) value).doubleValue());
-                    else cell.setCellValue(value.toString());
-                }
-            }
-        }
-        metrics.createFreezePane(2, 1);
-        for (int i = 0; i < BenchmarkReport.HEADER.size(); i++) metrics.autoSizeColumn(i);
+        new ReviewTables(reports).sheets(workbook);
     }
 
     protected void BuildSummarySheet(Workbook workbook, CellStyle headerStyle){

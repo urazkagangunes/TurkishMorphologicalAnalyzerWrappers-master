@@ -47,6 +47,18 @@ public final class BenchmarkScore {
         return Normalizer.normalize(value.trim(), Normalizer.Form.NFC).toLowerCase(TURKISH);
     }
 
+    private static boolean usable(WordParse parse) {
+        return parse != null && (!blank(parse.Expression) || !blank(parse.Root));
+    }
+
+    public static int candidateCount(WordAnalyses analysis) {
+        int count = 0;
+        if (analysis != null && analysis.Parses != null) {
+            for (WordParse parse : analysis.Parses) if (usable(parse)) count++;
+        }
+        return count;
+    }
+
     BenchmarkScore(WordAnalyses analysis, String reference, int tolerance) {
         WordParse[] parses = analysis == null ? null : analysis.Parses;
         hasReference = reference != null;
@@ -60,7 +72,7 @@ public final class BenchmarkScore {
         if (parses != null) {
             for (int i = 0; i < parses.length; i++) {
                 WordParse parse = parses[i];
-                if (parse == null || (blank(parse.Expression) && blank(parse.Root))) continue;
+                if (!usable(parse)) continue;
                 count++;
                 if (!hasReference || blank(parse.Root)) continue;
                 if (parse.Root.equals(reference) || parse.Root.equals(alternate)) pass = true;

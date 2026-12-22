@@ -3,6 +3,7 @@
 
 # Project exclude paths
 /target/
+/runs/
 # Large corpus/token files
 Datas/bounwebcorpus.txt
 Datas/cosmos_tokens_freq_ge_5.csv

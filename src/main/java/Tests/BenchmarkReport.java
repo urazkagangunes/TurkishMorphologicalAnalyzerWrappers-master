@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.function.ToIntFunction;
 
 /** Identical counts and denominators for the Excel and offline TSV reports. */
 public final class BenchmarkReport {
@@ -50,11 +51,78 @@ public final class BenchmarkReport {
                 StandardOpenOption.CREATE_NEW);
     }
 
+    public static final List<String> AVERAGES = List.of("system", "scope", "measure", "hits", "eligible",
+            "micro_pct", "groups_used", "groups_total", "macro_pct");
+    public static final List<String> CANDIDATES = List.of("system", "group", "n", "unparsed", "unparsed_pct",
+            "total_candidates", "mean_per_input", "mean_per_covered", "multiple", "multiple_pct");
+
+    private enum Measure {
+        COVERAGE(c -> c.covered, c -> c.n),
+        BENCHMARK(c -> c.pass, c -> c.n),
+        FIRST(c -> c.first, c -> c.paired),
+        ANY(c -> c.any, c -> c.paired),
+        FIRST_GIVEN_COVERAGE(c -> c.first, c -> c.pairedCovered),
+        ANY_GIVEN_COVERAGE(c -> c.any, c -> c.pairedCovered);
+
+        final ToIntFunction<Counts> hits, eligible;
+        Measure(ToIntFunction<Counts> hits, ToIntFunction<Counts> eligible) {
+            this.hits = hits;
+            this.eligible = eligible;
+        }
+    }
+
+    public List<List<Object>> averages(String system) {
+        List<List<Object>> result = new ArrayList<>();
+        for (String scope : List.of("ALL", "IS_OA", "WITHOUT_IS_OA")) {
+            Counts pooled = groups.get(scope);
+            if (pooled == null) continue;
+            for (Measure m : Measure.values()) {
+                double sum = 0;
+                int used = 0, total = 0;
+                for (String key : BenchmarkScore.CATEGORIES) {
+                    if (scope.equals("IS_OA") && !key.equals("IS_OA")) continue;
+                    if (scope.equals("WITHOUT_IS_OA") && key.equals("IS_OA")) continue;
+                    Counts c = groups.get(key);
+                    if (c == null) continue;
+                    total++;
+                    int d = m.eligible.applyAsInt(c);
+                    if (d == 0) continue;
+                    sum += (double) m.hits.applyAsInt(c) / d;
+                    used++;
+                }
+                int hits = m.hits.applyAsInt(pooled), eligible = m.eligible.applyAsInt(pooled);
+                result.add(List.of(system, scope, m.name(), hits, eligible, pct(hits, eligible), used, total,
+                        pct(sum, used)));
+            }
+        }
+        return result;
+    }
+
+    public List<List<Object>> candidates(String system) {
+        List<List<Object>> result = new ArrayList<>();
+        groups.forEach((group, c) -> result.add(List.of(system, group, c.n, c.n - c.covered,
+                pct(c.n - c.covered, c.n), c.candidates, mean(c.candidates, c.n), mean(c.candidates, c.covered),
+                c.multiple, pct(c.multiple, c.n))));
+        return result;
+    }
+
+    private static Object mean(long n, int d) {
+        if (d == 0) return "NA";
+        return Math.round(10000.0 * n / d) / 10000.0;
+    }
+
+    private static Object pct(double n, int d) {
+        if (d == 0) return "NA";
+        return Math.round(1000000.0 * n / d) / 10000.0;
+    }
+
     private static final class Counts {
+        long candidates;
         int n, covered, multiple, pass, paired, pairedCovered, first, any;
 
         void add(BenchmarkScore score) {
             n++;
+            candidates += score.candidates;
             if (score.candidates > 0) covered++;
             if (score.candidates > 1) multiple++;
             if (score.benchmarkPass) pass++;
@@ -63,11 +131,6 @@ public final class BenchmarkReport {
             if (score.candidates > 0) pairedCovered++;
             if (score.firstMatch) first++;
             if (score.anyMatch) any++;
-        }
-
-        private Object pct(int numerator, int denominator) {
-            if (denominator == 0) return "NA";
-            return Math.round(1000000.0 * numerator / denominator) / 10000.0;
         }
 
         List<Object> row(String system, String group) {

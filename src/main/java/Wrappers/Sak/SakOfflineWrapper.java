@@ -30,39 +30,24 @@ public class SakOfflineWrapper implements IExternalMorphologicalAnalyzer {
     protected void LoadOfflineParses(){
         OfflineParses = new Hashtable<>();
 
-        File file = new File(OfflineFilePath);
-        BufferedReader br = null;
-        try {
-            try {
-                br = new BufferedReader(new InputStreamReader(new FileInputStream(file), "UTF-8"));
-            } catch (UnsupportedEncodingException e) {
-                e.printStackTrace();
-            }
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        String st;
-        try {
-            boolean newWord = true;
-            ArrayList<String> results = new ArrayList<>();
+        try (BufferedReader reader = java.nio.file.Files.newBufferedReader(java.nio.file.Paths.get(OfflineFilePath))) {
             String word = null;
-            while ((st = br.readLine()) != null) {
-                if (StringUtils.isEmpty(st)) {
-                    OfflineParses.put(word,results.toArray(new String[results.size()]));
-                    newWord = true;
-                    results = new ArrayList<>();
-                    continue;
-                }
-                if (newWord) {
-                    word = st;
-                    newWord = false;
+            ArrayList<String> results = new ArrayList<>();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.isEmpty()) {
+                    if (word != null) OfflineParses.put(word, results.toArray(new String[0]));
+                    word = null;
+                    results.clear();
+                } else if (word == null) {
+                    word = line;
                 } else {
-                    results.add(st);
+                    results.add(line);
                 }
             }
+            if (word != null) OfflineParses.put(word, results.toArray(new String[0]));
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new UncheckedIOException(e);
         }
     }
 
@@ -79,7 +64,7 @@ public class SakOfflineWrapper implements IExternalMorphologicalAnalyzer {
                 for (String result : results) {
                     WordParse parse = new WordParse(result);
                     parse.Root = new SakSegmenter().ExtractSegments(result)[0];
-                    parses[parseIndex] = parse;
+                    parses[parseIndex++] = parse;
                 }
             }
             WordAnalyses analyze = new WordAnalyses(word,parses);
