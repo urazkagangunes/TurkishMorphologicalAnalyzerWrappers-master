@@ -15,6 +15,21 @@ import java.util.stream.Collectors;
 
 public class LlamaParseOnlyRunner {
 
+    public static final List<String> CATEGORIES = List.of("IS_OA", "IS_UU", "IS_UUU", "IS_BILES",
+            "IS_BI_SI", "IS_CA", "IS_ST", "IS_SD", "F_SD", "F_GUD", "F_GUDO", "IS_UD", "F_UD", "IS_KG");
+
+    public static final class Input extends TestCase {
+        public final String id;
+        public final String token;
+
+        private Input(String sheet, int row, String first, String second, Function<TestCase, String> selector) {
+            super(first, second, sheet);
+            id = sheet + ":" + row;
+            token = selector.apply(this);
+            if (token.isEmpty()) throw new IllegalArgumentException("Missing token at " + id);
+        }
+    }
+
     protected String ExcelPath;
 
     public LlamaParseOnlyRunner(String excelPath) {
@@ -90,42 +105,34 @@ public class LlamaParseOnlyRunner {
     }
 
     protected ArrayList<TestCase> LoadCases(String sheetName) throws IOException {
-        ArrayList<TestCase> cases = new ArrayList<>();
-
         try (FileInputStream fis = new FileInputStream(ExcelPath);
              Workbook workbook = new XSSFWorkbook(fis)) {
-
-            Sheet sheet = workbook.getSheet(sheetName);
-            if (sheet == null) {
-                throw new RuntimeException("Sheet bulunamadı: " + sheetName);
-            }
-
-            boolean firstRow = true;
-            for (Row row : sheet) {
-                if (firstRow) {
-                    firstRow = false;
-                    continue;
-                }
-
-                String c1 = GetCellString(row.getCell(0));
-                String c2 = GetCellString(row.getCell(1));
-
-                if ((c1 == null || c1.trim().isEmpty()) &&
-                        (c2 == null || c2.trim().isEmpty())) {
-                    continue;
-                }
-
-                TestCase tc = new TestCase(c1, c2, sheetName);
-                cases.add(tc);
-            }
+            return new ArrayList<>(readSheet(workbook, sheetName));
         }
+    }
 
+    public List<Input> loadInputs() throws IOException {
+        List<Input> cases = new ArrayList<>();
+        try (FileInputStream fis = new FileInputStream(ExcelPath);
+             Workbook workbook = new XSSFWorkbook(fis)) {
+            for (String category : CATEGORIES) cases.addAll(readSheet(workbook, category));
+        }
         return cases;
     }
 
-    protected String GetCellString(Cell cell) {
-        if (cell == null) return "";
-        cell.setCellType(CellType.STRING);
-        return cell.getStringCellValue() == null ? "" : cell.getStringCellValue().trim();
+    private List<Input> readSheet(Workbook workbook, String name) throws IOException {
+        Sheet sheet = workbook.getSheet(name);
+        if (sheet == null) throw new IOException("Missing sheet: " + name);
+        List<Input> cases = new ArrayList<>();
+        Function<TestCase, String> selector = SelectAnalysisField(name);
+        DataFormatter formatter = new DataFormatter(Locale.ROOT);
+        // cases3.xlsx has no headers. Keep physical row numbers even across blank lines.
+        for (Row row : sheet) {
+            String first = formatter.formatCellValue(row.getCell(0)).trim();
+            String second = formatter.formatCellValue(row.getCell(1)).trim();
+            if (first.isEmpty() && second.isEmpty()) continue;
+            cases.add(new Input(name, row.getRowNum() + 1, first, second, selector));
+        }
+        return cases;
     }
 }
