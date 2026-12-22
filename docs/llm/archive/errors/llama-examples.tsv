@@ -1,0 +1,54 @@
+scope	zero_one_few	case_id	token	reference	zero	one	few
+F_GUD	NNN	F_GUD:811	mortluyor	mortla	NA	NA	NA
+F_GUD	NNY	F_GUD:140	bodosluyor	bodosla	NA	NA	bodosluyor+NOUN+A3SG+PNON+NOM (1 parses)
+F_GUD	NYY	F_GUD:15	afsunluyor	afsunla	NA	afsun+VERB+A0SG+PAST+A1PL (1 parses)	afsun+VERB+A3SG+PNON+PROG (1 parses)
+F_GUD	YYY	F_GUD:2	açıklıyor	açıkla	acikliyor+VERB+A3SG+PNON+VFIN (1 parses)	acikliyor+VERB+A3SG+PAST+PNON (1 parses)	açık+VERB^DB+AOR+PRES+A1SG (1 parses)
+F_GUDO	YYY	F_GUDO:2	yiyor	ye	yiyor+VERB+A3SG+PNON+ACC (1 parses)	yi+VERB+POS+PRES+A1SG (1 parses)	yi+VERB+POS+PRES+A1SG (1 parses)
+F_SD	NYY	F_SD:12	başediyor	başet	NA	bas+NOUN+A3SG+PNON+NOM+dur+VERB+POS+PAST+A1SG (1 parses)	baş+NOUN+A3SG+PNON+NOM^DIr+VERB+POS+PRES+A1SG (1 parses)
+F_SD	YYY	F_SD:2	affediyor	affet	af+VERB+A3SG+PNON+ACT (1 parses)	aff+VERB+A0SG+PAST+A1PL (1 parses)	aff+VERB+A3SG+PNON+PROG (1 parses)
+F_UD	YYY	F_UD:2	buyruluyor	buyur	buyruluy+VERB+A3SG+PNON+NOM (1 parses)	buyru+NOUN+A3SG+PNON+NOM (1 parses)	buyru+NOUN+A3SG+PNON+NOM^buyr+VERB+POS+PRES+A1SG (1 parses)
+IS_BILES	NNY	IS_BILES:947	söküotları	NA	NA	NA	söküot+NOUN+A3PL+PNON+GEN (1 parses)
+IS_BILES	NYY	IS_BILES:1033	tavşancıltaşları	NA	NA	tavşancıl+ADJ+A3PL+NOM+tavşan+NOUN+A3PL+NOM+taş+ADJ+A3SG+NOM+ları+POST+A3PL+NOM (1 parses)	tavşan+NOUN+A3SG+PNON+NOM^CIL+ADJ^DB+NOUN+NESS+A3PL+NOM (1 parses)
+IS_BILES	YNN	IS_BILES:161	bornovamisketleri	NA	bornova+NOUN+A3SG+PNON+NOM+misket+NOUN+A3PL+PNON+NOM (1 parses)	NA	NA
+IS_BILES	YNY	IS_BILES:9	âdemoğulları	NA	ademo+NOUN+A3PL+PNON+NOM (1 parses)	NA	âdemoğu+NOUN+A3PL+PNON+GEN (1 parses)
+IS_BILES	YYY	IS_BILES:2	adaçayları	NA	adacay+NOUN+A3PL+PNON+NOM (1 parses)	adacay+NOUN+A3PL+PNON+NOM (1 parses)	adaçay+NOUN+A3PL+PNON+GEN (1 parses)
+IS_BI_SI	YNY	IS_BI_SI:4	âdemelmaları	âdemelması	ademel+NOUN+A3PL+PNON+NOM (1 parses)	NA	âdemel+NOUN+A3PL+PNON+GEN (1 parses)
+IS_BI_SI	YYY	IS_BI_SI:2	acemlaleleri	acemlalesi	acem+NOUN+A3PL+PNON+NOM+lale+NOUN+A3PL+PNON+NOM (1 parses)	acemla+NOUN+A3PL+PNON+NOM (1 parses)	acem+NOUN+A3PL+PNON+GEN (1 parses)
+IS_CA	NNN	IS_CA:116	esame	NA	NA	NA	NA
+IS_CA	NNY	IS_CA:107	emval	NA	NA	NA	emval+NOUN+A3SG+PNON+NOM (1 parses)
+IS_CA	NYY	IS_CA:9	ahşa	NA	NA	ahs+ADJ+A3SG+PNON+NOM (1 parses)	ahşa+NOUN+A3SG+PNON+NOM (1 parses)
+IS_CA	YNN	IS_CA:19	antropoitler	NA	antropoitler+NOUN+PROP+A3SG+PNON+NOM (1 parses)	NA	NA
+IS_CA	YNY	IS_CA:21	âraz	NA	araz+NOUN+A3SG+PNON+NOM (1 parses)	NA	âraz+NOUN+A3SG+PNON+NOM (1 parses)
+IS_CA	YYN	IS_CA:12	akçaağaçgiller	NA	akça+ADJ+A1PL+NCOM+NOM+ağaç+ADJ+A1PL+NCOM+NOM+giller+NOUN+A3SG+PNON+NOM (1 parses)	akça+ADJ+A3SG+PNON+NOM+agaç+ADJ+A3SG+PNON+NOM+giller+NOUN+A3PL (1 parses)	NA
+IS_CA	YYY	IS_CA:2	aceze	NA	aceze+NOUN+A3SG+PNON+NOM (1 parses)	aceze+NOUN+A3SG+PNON+NOM (1 parses)	aceze+NOUN+A3SG+PNON+NOM (1 parses)
+IS_KG	YYY	IS_KG:2	cengi	cenk	cengi+NOUN+A3SG+PNON+NOM (1 parses)	ceng+PROPN+A3SG+PNON+NOM (1 parses)	cengi+NOUN+A3SG+PNON+NOM (1 parses)
+IS_OA	NNN	IS_OA:3	Aaliyah	NA	NA	NA	NA
+IS_OA	NNY	IS_OA:4	Aanya	NA	NA	NA	Aanya+NOUN+PROP+A3SG+PNON+NOM (1 parses)
+IS_OA	NYN	IS_OA:2927	Best	NA	NA	best+NOUN+PROP+A3SG+PNON+NOM (1 parses)	NA
+IS_OA	NYY	IS_OA:210	Acabay	NA	NA	Acaba+NOUN+PROP+A3SG+PNON+NOM (1 parses)	Acaba+NOUN+A3SG+PNON+NOM (1 parses)
+IS_OA	YNN	IS_OA:8	Aaron	NA	Aaron+NOUN+PROP+A3SG+PNON+NOM (1 parses)	NA	NA
+IS_OA	YNY	IS_OA:2	Aaden	NA	Aaden+NOUN+PROP+A3SG+PNON+NOM (1 parses)	NA	Aaden+NOUN+PROP+A3SG+PNON+NOM (1 parses)
+IS_OA	YYN	IS_OA:111	Abdülkuddûs	NA	Abdulkudus+NOUN+PROP+A3SG+PNON+NOM (1 parses)	Abdulkudus+NOUN+PROP+A3SG+PNON+NOM (1 parses)	NA
+IS_OA	YYY	IS_OA:13	Abaç	NA	Abac+NOUN+A3SG+PNON+NOM (1 parses)	Abac+NOUN+PROP+A3SG+PNON+NOM (1 parses)	abaç+NOUN+A3SG+PNON+NOM (1 parses)
+IS_SD	NNN	IS_SD:268	anudu	anut	NA	NA	NA
+IS_SD	NNY	IS_SD:23	acımtrağı	acımtrak	NA	NA	acım+ADJ^DB+NOUN+NESS+A3SG+P3SG+NOM (1 parses)
+IS_SD	NYY	IS_SD:46	âdedi	âdet	NA	aded+NOUN+A3SG+PNON+NOM (1 parses)	âdedi+NOUN+A3SG+PNON+NOM (1 parses)
+IS_SD	YNN	IS_SD:1745	ekinokoğu	ekinokok	ekino+NOUN+A3SG+PNON+NOM (1 parses)	NA	NA
+IS_SD	YNY	IS_SD:24	acyoculuğu	acyoculuk	acılık+NOUN+A3SG+PNON+NOM (1 parses)	NA	acı+NOUN+A3SG+PNON+NOM^DB+NOUN+NESS+A3SG+P3SG+NOM (1 parses)
+IS_SD	YYY	IS_SD:2	abanığı	abanık	abanik+NOUN+A3SG+PNON+NOM (1 parses)	abanık+NOUN+A3SG+PNON+NOM (1 parses)	abanık+NOUN+A3SG+PNON+NOM (1 parses)
+IS_ST	NNN	IS_ST:23	rabbi	rab	NA	NA	NA
+IS_ST	NNY	IS_ST:2	affı	af	NA	NA	aff+NOUN+A3SG+PNON+NOM (1 parses)
+IS_ST	NYY	IS_ST:4	cerri	cer	NA	ceri+NOUN+A3SG+PNON+NOM (1 parses)	cerri+NOUN+A3SG+PNON+NOM (1 parses)
+IS_ST	YYY	IS_ST:3	ceddi	ced	ceddi+NOUN+A3SG+PNON+NOM (1 parses)	ceddi+NOUN+PROP+A3SG+PNON+NOM (1 parses)	ceddi+NOUN+PROP+A3SG+PNON+NOM (1 parses)
+IS_UD	NNY	IS_UD:2	âczi	âciz	NA	NA	aç+NOUN+A3SG+PNON+NOM^DB+NOUN+DIM+A3SG+P3SG+NOM (1 parses)
+IS_UD	NYY	IS_UD:4	ahdi	ahit	NA	ahd+NOUN+A3SG+PNON+NOM (1 parses)	ahd+NOUN+A3SG+PNON+NOM (1 parses)
+IS_UD	YNY	IS_UD:53	gaşyi	gaşiy	gaşy+i+NOUN+A3SG+PNON+NOM (1 parses)	NA	gaş+NOUN+A3SG+PNON+NOM (1 parses)
+IS_UD	YYY	IS_UD:3	ağzı	ağız	agzi+NOUN+A3SG+PNON+NOM (1 parses)	agz+NOUN+A3SG+PNON+NOM (1 parses)	ağ+NOUN+A3SG+PNON+NOM^DB+NOUN+DIM+A3SG+P3SG+NOM (1 parses)
+IS_UU	NNN	IS_UU:25	bemoller	bemol	NA	NA	NA
+IS_UU	NNY	IS_UU:4	agler	ag	NA	NA	ag+NOUN+A3SG+PNON+NOM (1 parses)
+IS_UU	NYY	IS_UU:2	abcler	abc	NA	abc+PROPN+A3SG+NOM (1 parses)	abc+NOUN+A3PL+PNON+GEN (1 parses)
+IS_UU	YNN	IS_UU:83	hadler	had	hadler+NOUN+A3SG+PNON+NOM (1 parses)	NA	NA
+IS_UU	YNY	IS_UU:7	akropoller	akropol	akropoller+NOUN+A3SG+PNON+NOM (1 parses)	NA	akropolis+NOUN+A3SG+PNON+NOM (1 parses)
+IS_UU	YYY	IS_UU:3	aculler	acul	aculer+NOUN+A3SG+PNON+NOM (1 parses)	acu+NOUN+A3SG+PNON+NOM (1 parses)	acu+NOUN+A3SG+PNON+NOM (1 parses)
+IS_UUU	NYY	IS_UUU:3	soller	sol	NA	sol+NOUN+A3SG+PNON+NOM (1 parses)	sol+NOUN+A3SG+PNON+NOM (1 parses)
+IS_UUU	YYY	IS_UUU:2	kalpler	kalp	kalpler+NOUN+A3PL+NOM (1 parses)	kalp+NOUN+A3PL+NOM (1 parses)	kalp+NOUN+A3PL+PNON+GEN (1 parses)

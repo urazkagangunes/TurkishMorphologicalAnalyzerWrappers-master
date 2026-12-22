@@ -1,0 +1,139 @@
+case_id	token	reference	system	first_display	first_prefix	normalized_prefix	stored_pass	recorded_outcome
+F_GUD:1	abrıyor	abra	Dilbaz	abra+VERB+POS+PROG1+A3SG (1 parses)	abra	abra	1	pass_shown
+F_GUD:1	abrıyor	abra	GoogleAnalyzer	(abra[VB]+[Polarity=Pos]+Hyor[TenseAspectMood=Prog1]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (4 parses)	abra	abra	1	pass_shown
+F_GUD:1	abrıyor	abra	ITUWeb	abra+Verb+Pos+Prog1+A3sg (1 parses)	abra	abra	1	pass_shown
+F_GUD:1	abrıyor	abra	MorTur	abra<VS><Actv><Pol:Pos><AgtI><NOM><Num:Sg><Poss:No><Case:Nom> (2 parses)	abra	abra	1	pass_shown
+F_GUD:1	abrıyor	abra	SakOffline	('abra[Verb]+[Pos]+Hyor[Prog1]+[A3sg]', 19.61328125) (1 parses)	abra	abra	1	pass_shown
+F_GUD:1	abrıyor	abra	TRMorph	NA	NA	NA	0	fail_blank
+F_GUD:1	abrıyor	abra	Zemberek	abr+Verb+Prog1+A3sg (1 parses)	abr	abr	1	pass_shown
+F_GUD:282	diyor	de	Dilbaz	de+VERB+POS+PROG1+A3SG (1 parses)	de	de	1	pass_shown
+F_GUD:282	diyor	de	GoogleAnalyzer	(de[VB]+[Polarity=Pos]+Hyor[TenseAspectMood=Prog1]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (4 parses)	de	de	1	pass_shown
+F_GUD:282	diyor	de	ITUWeb	de+Verb+Pos+Prog1+A3sg (1 parses)	de	de	1	pass_shown
+F_GUD:282	diyor	de	MorTur	d{E}<VS><Actv><Pol:Pos><AgtI><NOM><Num:Sg><Poss:No><Case:Nom> (2 parses)	d	d	0	fail_shown
+F_GUD:282	diyor	de	SakOffline	('de[Verb]+[Pos]+Hyor[Prog1]+[A3sg]', 8.8173828125) (1 parses)	de	de	1	pass_shown
+F_GUD:282	diyor	de	TRMorph	de<V><cont> (2 parses)	de	de	1	pass_shown
+F_GUD:282	diyor	de	Zemberek	di+Verb+Prog1+A3sg (1 parses)	di	di	1	pass_shown
+F_GUD:585	iplemiyor	ipleme	Dilbaz	iple+VERB+NEG+PROG1+A3SG (1 parses)	iple	iple	0	fail_shown
+F_GUD:585	iplemiyor	ipleme	GoogleAnalyzer	(ip[NN]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare])([VB]-lA[Derivation=Make]+mA[Polarity=Neg]+Hyor[TenseAspectMood=Prog1]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (8 parses)	ip	ip	0	fail_shown
+F_GUD:585	iplemiyor	ipleme	ITUWeb	iple+Verb+Neg+Prog1+A3sg (1 parses)	iple	iple	0	fail_shown
+F_GUD:585	iplemiyor	ipleme	MorTur	iple<VS><Actv><Pol:Neg><AgtI><NOM><Num:Sg><Poss:No><Case:Nom> (2 parses)	iple	iple	0	fail_shown
+F_GUD:585	iplemiyor	ipleme	SakOffline	('iple[Verb]+mA[Neg]+Hyor[Prog1]+[A3sg]', 21.6396484375) (1 parses)	iple	iple	0	fail_shown
+F_GUD:585	iplemiyor	ipleme	TRMorph	ip<N><la><V><neg><cont> (2 parses)	ip	ip	0	fail_shown
+F_GUD:585	iplemiyor	ipleme	Zemberek	iple+Verb+Neg+Prog1+A3sg (1 parses)	iple	iple	0	fail_shown
+F_GUDO:1	diyor	de	Dilbaz	de+VERB+POS+PROG1+A3SG (1 parses)	de	de	1	pass_shown
+F_GUDO:1	diyor	de	GoogleAnalyzer	(de[VB]+[Polarity=Pos]+Hyor[TenseAspectMood=Prog1]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (4 parses)	de	de	1	pass_shown
+F_GUDO:1	diyor	de	ITUWeb	de+Verb+Pos+Prog1+A3sg (1 parses)	de	de	1	pass_shown
+F_GUDO:1	diyor	de	MorTur	d{E}<VS><Actv><Pol:Pos><AgtI><NOM><Num:Sg><Poss:No><Case:Nom> (2 parses)	d	d	0	fail_shown
+F_GUDO:1	diyor	de	SakOffline	('de[Verb]+[Pos]+Hyor[Prog1]+[A3sg]', 8.8173828125) (1 parses)	de	de	1	pass_shown
+F_GUDO:1	diyor	de	TRMorph	de<V><cont> (2 parses)	de	de	1	pass_shown
+F_GUDO:1	diyor	de	Zemberek	di+Verb+Prog1+A3sg (1 parses)	di	di	1	pass_shown
+F_SD:1	addediyor	addet	Dilbaz	addet+VERB+POS+PROG1+A3SG (1 parses)	addet	addet	1	pass_shown
+F_SD:1	addediyor	addet	GoogleAnalyzer	(addet[VB]+[Polarity=Pos]+Hyor[TenseAspectMood=Prog1]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (4 parses)	addet	addet	1	pass_shown
+F_SD:1	addediyor	addet	ITUWeb	addet+Verb+Pos+Prog1+A3sg (1 parses)	addet	addet	1	pass_shown
+F_SD:1	addediyor	addet	MorTur	NA	NA	NA	0	fail_blank
+F_SD:1	addediyor	addet	SakOffline	('addet[Verb]+[Pos]+Hyor[Prog1]+[A3sg]', 16.2333984375) (1 parses)	addet	addet	1	pass_shown
+F_SD:1	addediyor	addet	TRMorph	addet<V><cont> (2 parses)	addet	addet	1	pass_shown
+F_SD:1	addediyor	addet	Zemberek	added+Verb+Prog1+A3sg (1 parses)	added	added	1	pass_shown
+F_SD:21	ediyor	et	Dilbaz	et+VERB+POS+PROG1+A3SG (1 parses)	et	et	1	pass_shown
+F_SD:21	ediyor	et	GoogleAnalyzer	(et[VB]+[Polarity=Pos]+Hyor[TenseAspectMood=Prog1]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (4 parses)	et	et	1	pass_shown
+F_SD:21	ediyor	et	ITUWeb	et+Verb+Pos+Prog1+A3sg (1 parses)	et	et	1	pass_shown
+F_SD:21	ediyor	et	MorTur	e{rT}<VS><Actv><Pol:Pos><AgtI><NOM><Num:Sg><Poss:No><Case:Nom> (2 parses)	e	e	0	fail_shown
+F_SD:21	ediyor	et	SakOffline	('et[Verb]+[Pos]+Hyor[Prog1]+[A3sg]', 8.1015625) (1 parses)	et	et	1	pass_shown
+F_SD:21	ediyor	et	TRMorph	et<V><cont> (2 parses)	et	et	1	pass_shown
+F_SD:21	ediyor	et	Zemberek	ed+Verb+Prog1+A3sg (1 parses)	ed	ed	1	pass_shown
+F_UD:1	ayrılıyor	ayır	Dilbaz	ayrıl+VERB+POS+PROG1+A3SG (3 parses)	ayrıl	ayrıl	1	pass_shown
+F_UD:1	ayrılıyor	ayır	GoogleAnalyzer	(Ayrı[NNP]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare])([VB]-lA[Derivation=Make]+[Polarity=Pos]+Hyor[TenseAspectMood=Prog1]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (12 parses)	Ayrı	ayrı	1	pass_shown
+F_UD:1	ayrılıyor	ayır	ITUWeb	ayrıl+Verb+Pos+Prog1+A3sg (1 parses)	ayrıl	ayrıl	0	fail_shown
+F_UD:1	ayrılıyor	ayır	MorTur	ay{synIv}r<VS><Psv><VS><Pol:Pos><AgtI><NOM><Num:Sg><Poss:No><Case:Nom> (2 parses)	ay	ay	0	fail_shown
+F_UD:1	ayrılıyor	ayır	SakOffline	('ay\xc4\xb1r[Verb]-Hl[Verb+Pass]+[Pos]+Hyor[Prog1]+[A3sg]', 12.3134765625) (2 parses)	ayır	ayır	1	pass_shown
+F_UD:1	ayrılıyor	ayır	TRMorph	ayır<V><pass><cont> (4 parses)	ayır	ayır	1	pass_shown
+F_UD:1	ayrılıyor	ayır	Zemberek	ayrıl+Verb+Prog1+A3sg (2 parses)	ayrıl	ayrıl	1	pass_shown
+IS_BILES:1	adabalıkları	NA	Dilbaz	adabalık+NOUN+A3PL+P3PL+NOM (3 parses)	adabalık	adabalık	1	pass_shown
+IS_BILES:1	adabalıkları	NA	GoogleAnalyzer	NA	NA	NA	0	fail_blank
+IS_BILES:1	adabalıkları	NA	ITUWeb	adabalık+Noun+A3pl+P3pl+Nom (4 parses)	adabalık	adabalık	1	pass_shown
+IS_BILES:1	adabalıkları	NA	MorTur	NA	NA	NA	0	fail_blank
+IS_BILES:1	adabalıkları	NA	SakOffline	NA	NA	NA	0	fail_blank
+IS_BILES:1	adabalıkları	NA	TRMorph	NA	NA	NA	0	fail_blank
+IS_BILES:1	adabalıkları	NA	Zemberek	NA	NA	NA	0	fail_blank
+IS_BI_SI:1	acemboruları	acemborusu	Dilbaz	acemboru+NOUN+A3PL+P3PL+NOM (3 parses)	acemboru	acemboru	1	pass_shown
+IS_BI_SI:1	acemboruları	acemborusu	GoogleAnalyzer	(acemborusu[NN]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare])([VB]-lA[Derivation=Make]+[Polarity=Pos])([NOMP]-Hr[Derivation=AorNom]+[PersonNumber=A3sg]+SH[Possessive=P3sg]+[Case=Bare]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (50 parses)	acemborusu	acemborusu	1	pass_shown
+IS_BI_SI:1	acemboruları	acemborusu	ITUWeb	acemborusu+Noun+A3pl+P3pl+Nom (4 parses)	acemborusu	acemborusu	1	pass_shown
+IS_BI_SI:1	acemboruları	acemborusu	MorTur	NA	NA	NA	0	fail_blank
+IS_BI_SI:1	acemboruları	acemborusu	SakOffline	('acemboru[Noun]+lAr[A3pl]+SH[P3pl]+[Nom]', 21.2568359375) (4 parses)	acemboru	acemboru	1	pass_shown
+IS_BI_SI:1	acemboruları	acemborusu	TRMorph	NA	NA	NA	0	fail_blank
+IS_BI_SI:1	acemboruları	acemborusu	Zemberek	acemboru+Noun+A3sg+P3pl (4 parses)	acemboru	acemboru	1	pass_shown
+IS_BI_SI:2	acemlaleleri	acemlalesi	Dilbaz	acemlale+NOUN+A3PL+P3PL+NOM (3 parses)	acemlale	acemlale	1	pass_shown
+IS_BI_SI:2	acemlaleleri	acemlalesi	GoogleAnalyzer	NA	NA	NA	0	fail_blank
+IS_BI_SI:2	acemlaleleri	acemlalesi	ITUWeb	acemlale+Noun+A3pl+P3pl+Nom (4 parses)	acemlale	acemlale	1	pass_shown
+IS_BI_SI:2	acemlaleleri	acemlalesi	MorTur	NA	NA	NA	0	fail_blank
+IS_BI_SI:2	acemlaleleri	acemlalesi	SakOffline	NA	NA	NA	0	fail_blank
+IS_BI_SI:2	acemlaleleri	acemlalesi	TRMorph	NA	NA	NA	0	fail_blank
+IS_BI_SI:2	acemlaleleri	acemlalesi	Zemberek	acemlale+Noun+A3sg+P3pl (5 parses)	acemlale	acemlale	1	pass_shown
+IS_CA:1	abanozgiller	NA	Dilbaz	abanozgiller+NOUN+A3PL+PNON+NOM (1 parses)	abanozgiller	abanozgiller	1	pass_shown
+IS_CA:1	abanozgiller	NA	GoogleAnalyzer	(abanoz[NN]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare])([NN]-gil[Derivation=Fam]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare])([VB]-lA[Derivation=Make]+[Polarity=Pos])([NOMP]-Hr[Derivation=AorNom]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (34 parses)	abanoz	abanoz	1	pass_shown
+IS_CA:1	abanozgiller	NA	ITUWeb	abanozgiller+Noun+A3sg+Pnon+Nom (1 parses)	abanozgiller	abanozgiller	1	pass_shown
+IS_CA:1	abanozgiller	NA	MorTur	abanoz<NOM><Num:Sg><Poss:No><Fam><NOM><Num:Sg><Poss:No><Case:Nom><NPRED><Prsn:3p> (4 parses)	abanoz	abanoz	1	pass_shown
+IS_CA:1	abanozgiller	NA	SakOffline	('abanozgiller[Noun]+[A3pl]+[Pnon]+[Nom]', 17.6455078125) (1 parses)	abanozgiller	abanozgiller	1	pass_shown
+IS_CA:1	abanozgiller	NA	TRMorph	abanozgiller<N> (4 parses)	abanozgiller	abanozgiller	1	pass_shown
+IS_CA:1	abanozgiller	NA	Zemberek	abanozgiller+Noun+A3pl (1 parses)	abanozgiller	abanozgiller	1	pass_shown
+IS_KG:1	ahengi	ahenk	Dilbaz	ahenk+NOUN+A3SG+P3SG+NOM (2 parses)	ahenk	ahenk	1	pass_shown
+IS_KG:1	ahengi	ahenk	GoogleAnalyzer	(Ahenk[NNP]+[PersonNumber=A3sg]+SH[Possessive=P3sg]+[Case=Bare])+[Proper=True] (21 parses)	Ahenk	ahenk	1	pass_shown
+IS_KG:1	ahengi	ahenk	ITUWeb	ahenk+Noun+A3sg+Pnon+Acc (2 parses)	ahenk	ahenk	1	pass_shown
+IS_KG:1	ahengi	ahenk	MorTur	NA	NA	NA	0	fail_blank
+IS_KG:1	ahengi	ahenk	SakOffline	('ahenk[Noun]+[A3sg]+[Pnon]+YH[Acc]', 16.9296875) (3 parses)	ahenk	ahenk	1	pass_shown
+IS_KG:1	ahengi	ahenk	TRMorph	ahenk<N><p3s> (8 parses)	ahenk	ahenk	1	pass_shown
+IS_KG:1	ahengi	ahenk	Zemberek	aheng+Noun+A3sg+Acc (2 parses)	aheng	aheng	1	pass_shown
+IS_OA:1	Aada	NA	Dilbaz	aada+NOUN+PROP+A3SG+PNON+NOM (1 parses)	aada	aada	1	pass_shown
+IS_OA:1	Aada	NA	GoogleAnalyzer	NA	NA	NA	0	fail_blank
+IS_OA:1	Aada	NA	MorTur	NA	NA	NA	0	fail_blank
+IS_OA:1	Aada	NA	SakOffline	NA	NA	NA	0	fail_blank
+IS_OA:1	Aada	NA	TRMorph	NA	NA	NA	0	fail_blank
+IS_OA:1	Aada	NA	Zemberek	aa+Noun+Abbrv+A3sg+Loc (1 parses)	aa	aa	1	pass_shown
+IS_SD:1	abajurculuğu	abajurculuk	Dilbaz	abajurculuk+NOUN+A3SG+P3SG+NOM (2 parses)	abajurculuk	abajurculuk	1	pass_shown
+IS_SD:1	abajurculuğu	abajurculuk	GoogleAnalyzer	(abajur[NN]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare])([NN]-CH[Derivation=Agt]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare])([NN]-lHk[Derivation=For]+[PersonNumber=A3sg]+SH[Possessive=P3sg]+[Case=Bare])+[Proper=False] (36 parses)	abajur	abajur	0	fail_shown
+IS_SD:1	abajurculuğu	abajurculuk	MorTur	abajur<NOM><Occup><NOM><STATE><NOM><Num:Sg><Poss:No><Case:Acc> (3 parses)	abajur	abajur	0	fail_shown
+IS_SD:1	abajurculuğu	abajurculuk	SakOffline	('abajurcu[Noun]+[A3sg]+[Pnon]+[Nom]-lHk[Adj+FitFor]-[Noun]+[A3sg]+[Pnon]+YH[Acc]', 28.396484375) (10 parses)	abajurcu	abajurcu	0	fail_shown
+IS_SD:1	abajurculuğu	abajurculuk	TRMorph	abajur<N><ci><N><lik><N><p3s> (48 parses)	abajur	abajur	0	fail_shown
+IS_SD:1	abajurculuğu	abajurculuk	Zemberek	abajur+Noun+A3sg^DB+Noun+Agt+A3sg^DB+Noun+Ness+A3sg+Acc (2 parses)	abajur	abajur	0	fail_shown
+IS_ST:1	addı	ad	Dilbaz	ad+NOUN+A3SG+P3SG+NOM (3 parses)	ad	ad	1	pass_shown
+IS_ST:1	addı	ad	GoogleAnalyzer	(ad[NOMP]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare]+YDH[Copula=PastCop]+[PersonNumber=V3pl])+[Proper=False] (8 parses)	ad	ad	1	pass_shown
+IS_ST:1	addı	ad	ITUWeb	ad+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg (1 parses)	ad	ad	1	pass_shown
+IS_ST:1	addı	ad	MorTur	ad<NOM><Num:Sg><Poss:No><Case:Nom><NPRED><Cpl:Past><Prsn:3s> (4 parses)	ad	ad	1	pass_shown
+IS_ST:1	addı	ad	SakOffline	('ad(I)[Noun]+[A3sg]+[Pnon]+[Nom]-YDH[Verb+Past]+[A3sg]', 15.388671875) (4 parses)	ad(I)	ad(ı)	0	fail_shown
+IS_ST:1	addı	ad	TRMorph	ad<N><0><V><cpl:past><3s> (1 parses)	ad	ad	1	pass_shown
+IS_ST:1	addı	ad	Zemberek	ad+Noun+A3sg^DB+Verb+Zero+Past+A3sg (1 parses)	ad	ad	1	pass_shown
+IS_UD:1	aczi	aciz	Dilbaz	aciz+ADJ^DB+NOUN+ZERO+A3SG+P3SG+NOM (2 parses)	aciz	aciz	1	pass_shown
+IS_UD:1	aczi	aciz	GoogleAnalyzer	NA	NA	NA	0	fail_blank
+IS_UD:1	aczi	aciz	ITUWeb	aciz+Noun+NAdj+A3sg+Pnon+Acc (2 parses)	aciz	aciz	1	pass_shown
+IS_UD:1	aczi	aciz	MorTur	NA	NA	NA	0	fail_blank
+IS_UD:1	aczi	aciz	SakOffline	('aciz[Noun]+[A3sg]+[Pnon]+YH[Acc]', 17.5048828125) (2 parses)	aciz	aciz	1	pass_shown
+IS_UD:1	aczi	aciz	TRMorph	aciz<Adj><0><N><p3s> (12 parses)	aciz	aciz	1	pass_shown
+IS_UD:1	aczi	aciz	Zemberek	acz+Noun+A3sg+Acc (4 parses)	acz	acz	1	pass_shown
+IS_UD:3	ağzı	ağız	Dilbaz	ağız+NOUN+A3SG+P3SG+NOM (2 parses)	ağız	ağız	1	pass_shown
+IS_UD:3	ağzı	ağız	GoogleAnalyzer	(ağız[NN]+[PersonNumber=A3sg]+SH[Possessive=P3sg]+[Case=Bare])+[Proper=False] (18 parses)	ağız	ağız	1	pass_shown
+IS_UD:3	ağzı	ağız	ITUWeb	ağız+Noun+A3sg+Pnon+Acc (2 parses)	ağız	ağız	1	pass_shown
+IS_UD:3	ağzı	ağız	MorTur	ağ{synIn}z<NOM><Num:Sg><Poss:No><Case:Acc> (3 parses)	ağ	ağ	0	fail_shown
+IS_UD:3	ağzı	ağız	SakOffline	('a\xc4\x9f\xc4\xb1z[Noun]+[A3sg]+[Pnon]+YH[Acc]', 14.1689453125) (2 parses)	ağız	ağız	1	pass_shown
+IS_UD:3	ağzı	ağız	TRMorph	ağız<N><p3s> (8 parses)	ağız	ağız	1	pass_shown
+IS_UD:3	ağzı	ağız	Zemberek	ağz+Noun+A3sg+Acc (2 parses)	ağz	ağz	1	pass_shown
+IS_UU:1	a&mler	a&m	Dilbaz	NA	NA	NA	0	fail_blank
+IS_UU:1	a&mler	a&m	GoogleAnalyzer	NA	NA	NA	0	fail_blank
+IS_UU:1	a&mler	a&m	ITUWeb	a+Noun+A3sg+Pnon+Nom (2 parses)	a	a	0	fail_shown
+IS_UU:1	a&mler	a&m	MorTur	NA	NA	NA	0	fail_blank
+IS_UU:1	a&mler	a&m	SakOffline	NA	NA	NA	0	fail_blank
+IS_UU:1	a&mler	a&m	TRMorph	NA	NA	NA	0	fail_blank
+IS_UU:1	a&mler	a&m	Zemberek	NA	NA	NA	0	fail_blank
+IS_UU:8	alkoller	alkol	Dilbaz	alkol+NOUN+A3PL+PNON+NOM (4 parses)	alkol	alkol	1	pass_shown
+IS_UU:8	alkoller	alkol	GoogleAnalyzer	(alkol[NN]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare])([VB]-lA[Derivation=Make]+[Polarity=Pos])([NOMP]-Hr[Derivation=AorNom]+[PersonNumber=A3sg]+[Possessive=Pnon]+[Case=Bare]+[Copula=PresCop]+[PersonNumber=V3pl])+[Proper=False] (34 parses)	alkol	alkol	1	pass_shown
+IS_UU:8	alkoller	alkol	ITUWeb	alkol+Noun+A3pl+Pnon+Nom (2 parses)	alkol	alkol	1	pass_shown
+IS_UU:8	alkoller	alkol	MorTur	alko{rEÜ}l<NOM><Num:Sg><Poss:No><Case:Nom><NPRED><Prsn:3p> (5 parses)	alko	alko	0	fail_shown
+IS_UU:8	alkoller	alkol	SakOffline	('alkol[Noun]+lAr[A3pl]+[Pnon]+[Nom]', 13.1787109375) (1 parses)	alkol	alkol	1	pass_shown
+IS_UU:8	alkoller	alkol	TRMorph	alkol<N><0><V><cpl:pres><3p> (15 parses)	alkol	alkol	1	pass_shown
+IS_UU:8	alkoller	alkol	Zemberek	alkol+Noun+A3pl (2 parses)	alkol	alkol	1	pass_shown
+IS_UUU:1	boller	bol	Dilbaz	bol+ADJ^DB+NOUN+ZERO+A3PL+PNON+NOM (2 parses)	bol	bol	1	pass_shown
+IS_UUU:1	boller	bol	GoogleAnalyzer	NA	NA	NA	0	fail_blank
+IS_UUU:1	boller	bol	ITUWeb	boller+? (1 parses)	boller	boller	0	fail_shown
+IS_UUU:1	boller	bol	MorTur	NA	NA	NA	0	fail_blank
+IS_UUU:1	boller	bol	SakOffline	('bol[Noun]+lAr[A3pl]+[Pnon]+[Nom]', 15.9921875) (1 parses)	bol	bol	1	pass_shown
+IS_UUU:1	boller	bol	TRMorph	bol<N><0><V><cpl:pres><3p> (15 parses)	bol	bol	1	pass_shown
+IS_UUU:1	boller	bol	Zemberek	bol+Noun+A3pl (2 parses)	bol	bol	1	pass_shown

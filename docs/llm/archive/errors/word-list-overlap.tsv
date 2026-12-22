@@ -1,0 +1,13 @@
+list	system	distinct_inputs	dilbaz_saved	dilbaz_empty	logged_types	with_dilbaz_candidate	with_dilbaz_empty	without_dilbaz_record	log
+F_VERB	Dilbaz	516166	516163	16	16	0	16	0	Results/Outputs/dilbaz-fiil.tsv
+F_VERB	Zemberek	516166	516163	16	285249	285245	4	0	Results/Outputs/zemberek-fiil.tsv
+F_VERB	GoogleAnalyzer	516166	516163	16	76097	76097	0	0	Results/Outputs/google-fiil.tsv
+F_VERB	MorTur	516166	516163	16	224266	224265	1	0	Results/Outputs/mortur-fiil3.tsv
+F_VERB	TRMorph	516166	516163	16	139852	139836	16	0	Results/TRMorph-fiil.txt
+F_VERB	SakOffline	516166	516163	16	277675	277667	8	0	Results/sak-fiil.txt
+IS_NOUN_ADJ	Dilbaz	4500	4500	1	1	0	1	0	Results/Outputs/dilbaz-isim.tsv
+IS_NOUN_ADJ	Zemberek	4500	4500	1	619	618	1	0	Results/Outputs/zemberek-isim.tsv
+IS_NOUN_ADJ	GoogleAnalyzer	4500	4500	1	1374	1374	0	0	Results/Outputs/google-isim.tsv
+IS_NOUN_ADJ	MorTur	4500	4500	1	2049	2048	1	0	Results/Outputs/mortur-isim3.tsv
+IS_NOUN_ADJ	TRMorph	4500	4500	1	674	673	1	0	Results/TRMorph-isim.txt
+IS_NOUN_ADJ	SakOffline	4500	4500	1	354	353	1	0	Results/sak-isim.txt

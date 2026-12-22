@@ -30,3 +30,8 @@ TSV exports, archived comparisons and the separate word-list and corpus reports.
 
 The [prompt sensitivity guide](docs/llm/prompt-sensitivity.md) explains the automatic
 A/B/C comparisons, paired changes, proper-name effects and offline export checks.
+
+The [error analysis](docs/llm/error-analysis.md) links the discussion of Tables 5, 7
+and 8 to the archived evidence. The [diagnostic guide](docs/llm/diagnostics.md)
+explains how to rebuild the seven tables, inspect individual predictions and compare
+completed word-list runs without calling a model or analyzer.

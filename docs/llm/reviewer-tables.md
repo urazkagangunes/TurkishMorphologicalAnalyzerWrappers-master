@@ -88,6 +88,11 @@ mvn compile exec:java "-Dexec.args=--tables runs/replay-a runs/dilbaz runs/qwen-
 | Rankings | Comparison of at least two systems for coverage, benchmark pass and first/any bare-form recovery. Ties share a rank at the displayed precision. |
 | PromptSets, Sensitivity, PromptMacro | Completeness and fixed-shot A/B/C statistics by case and category weighting |
 | PairedChanges, NameEffect, PromptCases | Gains and losses on matched IDs, contribution of proper names, and case-level outcomes for every available condition |
+| ErrorSummary, MatchedCases | Counts by observable outcome, matched decisions, candidate positions and validation details. The complete case ledger is in `casediagnostics.tsv` only. |
+| FailedAttempts | One event per failed request or analyzer batch, when such events were logged. These are separate from scored predictions. |
+
+The [diagnostic guide](diagnostics.md) defines every outcome and the selection of examples.
+The [archived discussion](error-analysis.md) links claims about Tables 5, 7 and 8 to the saved evidence.
 
 See [sensitivity to demonstration selection](prompt-sensitivity.md) for the exact contrasts,
 conditions needed for each sheet and the offline command for an existing seven-condition suite.
@@ -106,5 +111,10 @@ mvn compile exec:java "-Dexec.args=--surface zemberek types Datas/cosmos_tokens_
 Use `lines` for one form per nonblank line, `types` for a one-column token file with the required initial `token` header, and `whitespace` for whitespace-delimited corpus text. Read UTF-8, remove a leading byte-order mark, trim lines and preserve casing, punctuation, apostrophes, diacritics and repetitions. The runner performs no frequency weighting, lowercasing, Unicode normalization or deduplication. Pre-filtered type inputs cannot supply token-weighted rates without original frequencies.
 
 `coverage.tsv` reports processed rows or occurrences, covered and unparsed counts and percentages. `runtime.tsv` adds candidate and batch counts, elapsed analyzer-call seconds and inputs per second. The journal stores 64-bit counts, batch input fingerprints, one-based unparsed input positions and elapsed nanoseconds. One unfinished batch may be repeated. Counts include each completed batch exactly once.
+
+For `lines`, the journal also stores each input and all returned candidates in order.
+This adds disk space and checkpoint time. Use [the offline word-list comparison](diagnostics.md#pair-completed-word-list-runs)
+to produce SurfacePairs and SurfaceExamples for completed runs. The `types` and
+`whitespace` modes retain compact batch records.
 
 Timing covers the wrapper call and its result alignment checks, including any wrapper-internal I/O. It excludes startup, source reading, checkpoint writes, report writing and downtime. Restarts may change cache state. Report resumed timings separately from uninterrupted measurements and record hardware, external versions, cache configuration and repetitions before making runtime claims. No missing historical time or unparsed count is inferred from another column.
