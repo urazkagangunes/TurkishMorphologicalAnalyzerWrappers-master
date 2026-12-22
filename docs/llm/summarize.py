@@ -34,9 +34,15 @@ def summarize(folder, prompts):
                     counts["WITHOUT_IS_OA"][status] += 1
     if len(seen) != meta["expected"]:
         raise ValueError(f"Incomplete run in {folder}, got {len(seen)} of {meta['expected']} rows")
+    if meta["mode"] == "benchmark" and (len(seen) != 28900 or counts["ALL"]["API_ERROR"]
+                                        or counts["ALL"]["TRANSPORT_ERROR"]):
+        raise ValueError(f"Interrupted benchmark in {folder}")
     for group, c in counts.items():
         schema = c["ANALYSIS"] + c["ABSTAINED"] + c["INVALID_EXPRESSION"]
-        yield [request["model"], condition, group, sum(c.values()), schema, *(c[s] for s in STATUSES)]
+        valid_json = schema + c["INVALID_SCHEMA"]
+        n = sum(c.values())
+        yield [request["model"], condition, group, n, schema, *(c[s] for s in STATUSES),
+               valid_json, round(100 * valid_json / n, 4), round(100 * schema / n, 4)]
 
 
 def main():
@@ -46,7 +52,8 @@ def main():
     prompts = json.loads(Path(__file__).with_name("prompts.json").read_text(encoding="utf-8"))
     rows = [row for run in args.runs for row in summarize(run, prompts)]
     writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
-    writer.writerow(["model", "condition", "group", "n", "schema_ok", *STATUSES])
+    writer.writerow(["model", "condition", "group", "n", "schema_ok", *STATUSES,
+                     "complete_json", "complete_json_pct", "schema_ok_pct"])
     writer.writerows(rows)
 
 

@@ -18,14 +18,24 @@ public class LlamaInputsTest {
                 new LlamaParseOnlyRunner("Resources/Tests/cases3.xlsx").loadInputs();
         Map<String, Integer> counts = new LinkedHashMap<>();
         Map<String, String> tokens = new HashMap<>();
+        Set<String> excelRows = new HashSet<>();
+        int paired = 0;
         SortedSet<String> cells = new TreeSet<>();
         for (LlamaParseOnlyRunner.Input input : inputs) {
             assertNull(input.id, tokens.put(input.id, input.token));
+            assertTrue(input.id, excelRows.add(input.CategoryID + ":" + input.getCaseName()));
+            if (BenchmarkScore.hasReference(input.CategoryID)) {
+                paired++;
+                assertEquals(input.Column2, input.token);
+            } else {
+                assertEquals(input.Column1, input.token);
+            }
             counts.merge(input.CategoryID, 1, Integer::sum);
             cells.add(normalize(input.Column1));
             cells.add(normalize(input.Column2));
         }
         assertEquals(28900, tokens.size());
+        assertEquals(8239, paired);
         assertEquals(List.of(19060, 347, 10, 1186, 201, 415, 38, 5970, 90, 1367, 2, 176, 12, 26),
                 new ArrayList<>(counts.values()));
         for (String sheet : LlamaParseOnlyRunner.CATEGORIES) assertTrue(tokens.containsKey(sheet + ":1"));

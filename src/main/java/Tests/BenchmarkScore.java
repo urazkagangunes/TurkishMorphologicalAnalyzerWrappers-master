@@ -1,0 +1,78 @@
+package Tests;
+
+import Tools.StringHelper;
+import Wrappers.WordAnalyses;
+import Wrappers.WordParse;
+
+import java.text.Normalizer;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/** One case and one system. The original oracle and the additional measures stay separate. */
+public final class BenchmarkScore {
+    public static final List<String> CATEGORIES = List.of("IS_OA", "IS_UU", "IS_UUU", "IS_BILES",
+            "IS_BI_SI", "IS_CA", "IS_ST", "IS_SD", "F_SD", "F_GUD", "F_GUDO", "IS_UD", "F_UD", "IS_KG");
+    private static final Set<String> COVERAGE_ONLY = Set.of("IS_OA", "IS_BILES", "IS_CA");
+    private static final Locale TURKISH = Locale.forLanguageTag("tr-TR");
+
+    public final boolean hasReference;
+    public final int candidates;
+    public final boolean firstMatch;
+    public final boolean anyMatch;
+    public final boolean benchmarkPass;
+
+    public static boolean hasReference(String category) {
+        if (!CATEGORIES.contains(category)) throw new IllegalArgumentException("Unsupported category: " + category);
+        return !COVERAGE_ONLY.contains(category);
+    }
+
+    public static String token(TestCase input) {
+        return hasReference(input.CategoryID) ? input.Column2 : input.Column1;
+    }
+
+    public static BenchmarkScore evaluate(TestCase input, WordAnalyses analysis) {
+        String reference = hasReference(input.CategoryID) ? input.Column1 : null;
+        if (hasReference(input.CategoryID) && blank(reference)) {
+            throw new IllegalArgumentException("Missing reference: " + input.getCaseName());
+        }
+        return new BenchmarkScore(analysis, reference, "IS_BI_SI".equals(input.CategoryID) ? 2 : 0);
+    }
+
+    private static boolean blank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    private static String normalize(String value) {
+        return Normalizer.normalize(value.trim(), Normalizer.Form.NFC).toLowerCase(TURKISH);
+    }
+
+    BenchmarkScore(WordAnalyses analysis, String reference, int tolerance) {
+        WordParse[] parses = analysis == null ? null : analysis.Parses;
+        hasReference = reference != null;
+        String expected = hasReference ? normalize(reference) : null;
+        String alternate = hasReference && tolerance > 0 ? StringHelper.RemoveLastChars(reference, tolerance) : null;
+        // The legacy coverage-only oracle tested array length, even for placeholder slots.
+        boolean pass = !hasReference && parses != null && parses.length > 0;
+        int count = 0;
+        boolean first = false;
+        boolean any = false;
+        if (parses != null) {
+            for (int i = 0; i < parses.length; i++) {
+                WordParse parse = parses[i];
+                if (parse == null || (blank(parse.Expression) && blank(parse.Root))) continue;
+                count++;
+                if (!hasReference || blank(parse.Root)) continue;
+                if (parse.Root.equals(reference) || parse.Root.equals(alternate)) pass = true;
+                if (expected.equals(normalize(parse.Root))) {
+                    any = true;
+                    if (i == 0) first = true;
+                }
+            }
+        }
+        candidates = count;
+        firstMatch = first;
+        anyMatch = any;
+        benchmarkPass = pass;
+    }
+}

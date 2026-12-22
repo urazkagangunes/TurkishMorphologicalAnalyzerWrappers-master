@@ -6,7 +6,7 @@ public class TestCaseResult {
 
     public TestCase Case;
 
-    //public String CaseName;
+    public BenchmarkScore Score;
     public boolean Success;
     public WordAnalyses Analysis;
 

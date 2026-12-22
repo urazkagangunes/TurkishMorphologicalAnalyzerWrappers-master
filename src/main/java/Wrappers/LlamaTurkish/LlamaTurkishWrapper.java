@@ -56,6 +56,10 @@ public class LlamaTurkishWrapper implements IExternalMorphologicalAnalyzer {
 
     @Override public void Init() { }
 
+    @Override public String systemName() {
+        return modelName + "/" + prompt.name();
+    }
+
     @Override
     public WordAnalyses[] Analyze(List<String> words) {
         if (words == null) return new WordAnalyses[0];
@@ -67,13 +71,7 @@ public class LlamaTurkishWrapper implements IExternalMorphologicalAnalyzer {
                 prediction = predictOnce(word);
             }
             if (Debug) System.out.println(modelName + " " + word + " " + prediction.status + " " + prediction.raw);
-            WordParse[] parses = prediction.status == Status.ANALYSIS
-                    ? new WordParse[]{new WordParse(prediction.expression, prediction.root)}
-                    : new WordParse[0];
-            WordAnalyses analysis = new WordAnalyses(word, parses);
-            analysis.RawExpression = prediction.status == Status.ANALYSIS ? prediction.expression : "";
-            analysis.OriginalObj = prediction;
-            results[i] = analysis;
+            results[i] = prediction.asAnalysis(word);
         }
         return results;
     }
@@ -133,6 +131,15 @@ public class LlamaTurkishWrapper implements IExternalMorphologicalAnalyzer {
         public final String root;
         public final String error;
 
+        public WordAnalyses asAnalysis(String word) {
+            WordParse[] parses = status == Status.ANALYSIS
+                    ? new WordParse[]{new WordParse(expression, root)} : new WordParse[0];
+            WordAnalyses analysis = new WordAnalyses(word, parses);
+            analysis.RawExpression = status == Status.ANALYSIS ? expression : "";
+            analysis.OriginalObj = this;
+            return analysis;
+        }
+
         private Prediction(Status status, String raw, String expression, String error) {
             this.status = status;
             this.raw = raw;
@@ -153,7 +160,7 @@ public class LlamaTurkishWrapper implements IExternalMorphologicalAnalyzer {
         return decode(raw);
     }
 
-    static Prediction decode(String raw) {
+    public static Prediction decode(String raw) {
         String content;
         try {
             JsonObject outer = JsonParser.parseString(raw).getAsJsonObject();
@@ -171,6 +178,16 @@ public class LlamaTurkishWrapper implements IExternalMorphologicalAnalyzer {
             return new Prediction(Status.API_ERROR, raw, null, ex.getMessage());
         }
 
+        // Read through the entire value before a schema rejection can hide malformed JSON.
+        try (JsonReader syntax = new JsonReader(new StringReader(content))) {
+            syntax.setStrictness(Strictness.STRICT);
+            syntax.skipValue();
+            if (syntax.peek() != JsonToken.END_DOCUMENT) {
+                return new Prediction(Status.INVALID_JSON, raw, null, "Trailing JSON");
+            }
+        } catch (IOException | IllegalStateException ex) {
+            return new Prediction(Status.INVALID_JSON, raw, null, ex.getMessage());
+        }
         // No extraction of fenced fragments, type coercion or silently overwritten duplicate keys.
         Boolean parsed = null;
         String expression = null;

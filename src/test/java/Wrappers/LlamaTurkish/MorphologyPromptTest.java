@@ -97,6 +97,9 @@ public class MorphologyPromptTest {
         assertEquals(INVALID_SCHEMA, parse("{\"parsed\":\"true\",\"expression\":\"ev+NOUN\"}").status);
         assertEquals(INVALID_SCHEMA, parse("{\"parsed\":true,\"parsed\":false,\"expression\":\"\"}").status);
         assertEquals(INVALID_JSON, parse("Here is the output: {}").status);
+        assertEquals(INVALID_JSON, parse("[1,").status);
+        assertEquals(INVALID_JSON, parse("{\"extra\":").status);
+        assertEquals(INVALID_SCHEMA, parse("[1]").status);
         assertEquals(INVALID_EXPRESSION, parse("{\"parsed\":true,\"expression\":\"root+NOUN\"}").status);
         assertEquals(INVALID_EXPRESSION, parse("{\"parsed\":true,\"expression\":\"+NOUN\"}").status);
         assertEquals(TRUNCATED, LlamaTurkishWrapper.decode("{\"done_reason\":\"length\"}").status);

@@ -6,6 +6,10 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.*;
 import java.util.Hashtable;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import Wrappers.WordParse;
 
 public class TestSuiteReporter {
 
@@ -25,7 +29,16 @@ public class TestSuiteReporter {
     }
 
     public void ToExcel(String outFilePath, String[] categoriesOrder) throws IOException {
-        Workbook workbook = new XSSFWorkbook();
+        try (Workbook workbook = new XSSFWorkbook()) {
+            buildWorkbook(workbook, categoriesOrder);
+            try (FileOutputStream out = new FileOutputStream(outFilePath)) {
+                workbook.write(out);
+            }
+        }
+    }
+
+    private void buildWorkbook(Workbook workbook, String[] categoriesOrder) {
+        Map<String, BenchmarkReport> reports = new LinkedHashMap<>();
 
         //style
         Font headerFont = workbook.createFont();
@@ -37,7 +50,7 @@ public class TestSuiteReporter {
         int sheetIndex = 0;
         for (String category : categoriesOrder) {
             Table<String,String,TestCaseResult> table = Tables.get(category);
-            if(table == null) continue;;
+            if (table == null) continue;
             log("Building sheet for category " + category + " ....");
             Sheet exSheet = workbook.createSheet(category);
             workbook.setSheetOrder(category,sheetIndex);
@@ -74,15 +87,13 @@ public class TestSuiteReporter {
                     TestCaseResult result = table.get(row,column);
                     //bool col
                     exRow.createCell(colIndex).setCellValue(result.Success);
-                    String firstExpr = null;
-                    if(result.Success)
-                        firstExpr = result.Analysis.Parses[0].Expression + " (" + result.Analysis.Parses.length + " parses)";
-                    else{
-                        if(result.Analysis.Parses != null){
-                            if (result.Analysis.Parses.length >= 1) firstExpr = result.Analysis.Parses[0].Expression +" (" + result.Analysis.Parses.length + " parses)";   //yanlışsa da kaydet.
-                        }
+                    BenchmarkScore score = result.Score == null
+                            ? BenchmarkScore.evaluate(result.Case, result.Analysis) : result.Score;
+                    reports.computeIfAbsent(column, k -> new BenchmarkReport()).add(category, score);
+                    WordParse[] parses = result.Analysis == null ? null : result.Analysis.Parses;
+                    if (parses != null && parses.length > 0 && parses[0] != null && parses[0].Expression != null) {
+                        exRow.createCell(colIndex+1).setCellValue(parses[0].Expression + " (" + parses.length + " parses)");
                     }
-                    exRow.createCell(colIndex+1).setCellValue(firstExpr);
                     colIndex += 2;
                 }
                 if(rowIndex % 1000 == 0) log(rowIndex + " written already...");
@@ -101,12 +112,27 @@ public class TestSuiteReporter {
         log("Building Summary sheet...");
         BuildSummarySheet(workbook,headerCellStyle);
 
-        // Write the output to a file   //TODO: add finally.
-        log("Writing to excel file...");
-        FileOutputStream fileOut = new FileOutputStream(outFilePath);
-        workbook.write(fileOut);
-        fileOut.close();
-        workbook.close();
+        Sheet metrics = workbook.createSheet("Metrics");
+        Row header = metrics.createRow(0);
+        for (int i = 0; i < BenchmarkReport.HEADER.size(); i++) {
+            Cell cell = header.createCell(i);
+            cell.setCellValue(BenchmarkReport.HEADER.get(i));
+            cell.setCellStyle(headerCellStyle);
+        }
+        int index = 1;
+        for (Map.Entry<String, BenchmarkReport> entry : reports.entrySet()) {
+            for (List<Object> values : entry.getValue().rows(entry.getKey())) {
+                Row row = metrics.createRow(index++);
+                for (int i = 0; i < values.size(); i++) {
+                    Cell cell = row.createCell(i);
+                    Object value = values.get(i);
+                    if (value instanceof Number) cell.setCellValue(((Number) value).doubleValue());
+                    else cell.setCellValue(value.toString());
+                }
+            }
+        }
+        metrics.createFreezePane(2, 1);
+        for (int i = 0; i < BenchmarkReport.HEADER.size(); i++) metrics.autoSizeColumn(i);
     }
 
     protected void BuildSummarySheet(Workbook workbook, CellStyle headerStyle){
@@ -115,8 +141,9 @@ public class TestSuiteReporter {
         //headers
         Row exHeaderRow = exSheet.createRow(0);
         int maIndex = 2;        //en sol üst row bış.
-        int maSize = Tables.get("IS_UU").columnKeySet().size();     //TODO: Fİnd the first enabled column.
-        for (String ma : Tables.get("IS_UU").columnKeySet()) {
+        java.util.Set<String> systems = Tables.elements().nextElement().columnKeySet();
+        int maSize = systems.size();
+        for (String ma : systems) {
             String maShort = ma.replace("Wrapper","");
             Cell cellTotal = exHeaderRow.createCell(1);
             cellTotal.setCellValue("Total");
@@ -142,7 +169,7 @@ public class TestSuiteReporter {
 
             //values
             maIndex=2;
-            for (String ma : table.columnKeySet()) {
+            for (String ma : systems) {
                 int value = CountScore(catName,ma,true);
                 exRow.createCell(maIndex).setCellValue(value);
                 maIndex++;

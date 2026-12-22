@@ -1,5 +1,7 @@
 import Tests.LlamaParseOnlyRunner;
 import Tests.LlamaParseOnlyRunner.Input;
+import Tests.BenchmarkReport;
+import Tests.BenchmarkScore;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper.Prediction;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper.Status;
@@ -23,8 +25,10 @@ public class MainExcelLlamaParseOnly {
 
     public static void main(String[] args) throws Exception {
         if (args.length == 0) {
-            System.out.println("--prompts FILE | --smoke DIR | --run llama|qwen|aya CONDITION DIR");
+            System.out.println("--prompts FILE | --smoke DIR | --run llama|qwen|aya CONDITION DIR | --score DIR FILE");
             System.out.println("Conditions: " + Arrays.toString(MorphologyPrompt.values()));
+        } else if (args.length == 3 && args[0].equals("--score")) {
+            score(Paths.get(args[1]), Paths.get(args[2]), benchmarkInputs());
         } else if (args.length == 2 && args[0].equals("--prompts")) {
             JsonObject prompts = new JsonObject();
             prompts.addProperty("system", MorphologyPrompt.SYSTEM);
@@ -39,12 +43,70 @@ public class MainExcelLlamaParseOnly {
             if (!ok) throw new IOException("Inspect smoke predictions before any benchmark.");
         } else if (args.length == 4 && args[0].equals("--run") && MODELS.containsKey(args[1])) {
             MorphologyPrompt condition = MorphologyPrompt.valueOf(args[2]);
-            List<Input> inputs = new LlamaParseOnlyRunner(BENCHMARK.toString()).loadInputs();
-            if (inputs.size() != 28900) throw new IOException("Unexpected cases3 size: " + inputs.size());
-            run(args[1], condition, newDirectory(args[3]), inputs);
+            List<Input> inputs = benchmarkInputs();
+            Path dir = newDirectory(args[3]);
+            run(args[1], condition, dir, inputs);
+            score(dir, dir.resolve("metrics.tsv"), inputs);
         } else {
             throw new IllegalArgumentException("Unknown arguments. Run without arguments for usage.");
         }
+    }
+
+    private static List<Input> benchmarkInputs() throws IOException {
+        List<Input> inputs = new LlamaParseOnlyRunner(BENCHMARK.toString()).loadInputs();
+        if (inputs.size() != 28900) throw new IOException("Unexpected cases3 size: " + inputs.size());
+        return inputs;
+    }
+
+    private static String benchmarkHash() throws Exception {
+        byte[] hash = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(BENCHMARK));
+        StringBuilder hex = new StringBuilder();
+        for (byte b : hash) hex.append(String.format(Locale.ROOT, "%02x", b));
+        return hex.toString();
+    }
+
+    // Replay the saved responses without contacting Ollama or trusting cached root fields.
+    static void score(Path dir, Path output, List<Input> inputs) throws Exception {
+        JsonObject meta;
+        try (BufferedReader reader = Files.newBufferedReader(dir.resolve("manifest.json"))) {
+            meta = JsonParser.parseReader(reader).getAsJsonObject();
+        }
+        if (!"benchmark".equals(meta.get("mode").getAsString())
+                || meta.get("expected").getAsInt() != inputs.size()
+                || !benchmarkHash().equals(meta.get("sha256").getAsString())) {
+            throw new IOException("Manifest does not match the benchmark");
+        }
+        JsonObject request = meta.getAsJsonObject("requestTemplate");
+        String model = request.get("model").getAsString();
+        MorphologyPrompt condition = MorphologyPrompt.valueOf(meta.get("condition").getAsString());
+        LlamaTurkishWrapper client = new LlamaTurkishWrapper(model, condition);
+        if (!MODELS.containsValue(model) || !client.request("{{TOKEN}}").equals(request)) {
+            throw new IOException("Unexpected model or prompt settings");
+        }
+        BenchmarkReport report = new BenchmarkReport();
+        Map<String, Input> remaining = new HashMap<>();
+        for (Input input : inputs) remaining.put(input.id, input);
+        try (BufferedReader reader = Files.newBufferedReader(dir.resolve("predictions.jsonl"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                JsonObject row = JsonParser.parseString(line).getAsJsonObject();
+                String id = row.get("id").getAsString();
+                Input input = remaining.remove(id);
+                if (input == null || !input.token.equals(row.get("token").getAsString())) {
+                    throw new IOException("Unknown, duplicate or mismatched input: " + id);
+                }
+                JsonObject saved = row.getAsJsonObject("prediction");
+                if (!saved.has("raw")) throw new IOException("Missing response at " + id);
+                Prediction result = LlamaTurkishWrapper.decode(saved.get("raw").getAsString());
+                if (result.status == Status.API_ERROR || result.status == Status.TRANSPORT_ERROR
+                        || !JSON.toJsonTree(result).equals(saved)) {
+                    throw new IOException("Failed or inconsistent prediction at " + id);
+                }
+                report.add(input.CategoryID, BenchmarkScore.evaluate(input, result.asAnalysis(input.token)));
+            }
+        }
+        if (!remaining.isEmpty()) throw new IOException("Missing predictions: " + remaining.size());
+        report.writeTsv(client.systemName(), output);
     }
 
     private static Path newDirectory(String name) throws IOException {
@@ -82,10 +144,7 @@ public class MainExcelLlamaParseOnly {
         meta.addProperty("expected", smoke ? 1 : inputs.size());
         if (!smoke) {
             meta.addProperty("input", "Resources/Tests/cases3.xlsx");
-            byte[] hash = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(BENCHMARK));
-            StringBuilder hex = new StringBuilder();
-            for (byte b : hash) hex.append(String.format(Locale.ROOT, "%02x", b));
-            meta.addProperty("sha256", hex.toString());
+            meta.addProperty("sha256", benchmarkHash());
         }
         save(dir.resolve("manifest.json"), meta);
 
