@@ -6,6 +6,8 @@ These paragraphs describe archived results only. The workbooks preserve a pass f
 
 ### Table 5. What accounts for the differences in benchmark pass rates?
 
+The [60-input diagnostic](mortur-probe.md) reports a separate follow-up on capitalization and marked stems. The Table 5 counts below retain the historical scoring rules.
+
 MorTur returned at least one candidate for 5,026 of 28,900 cases (17.39%). Of these, 1,657 passed the benchmark (5.73% of all inputs) and 3,369 failed the category predicate. We [aligned each archived HFST output block](mortur-audit.md) with its input and both result workbooks. Each of the 23,874 blank cells corresponded to an explicit `+?` response from the lookup program. No input lacked a response, and we found no case where the wrapper discarded a returned analysis and left the cell blank.
 
 All 19,060 proper names began with an uppercase letter and received `+?`, accounting for 79.84% of the blank cells. Outside IS_OA, coverage rose to 5,026/9,840 (51.08%) and benchmark pass to 1,657/9,840 (16.84%). For [56 distinct names](archive/mortur/casing.tsv), the corresponding Turkish lowercase spelling also occurred in another category. MorTur returned candidates for 44 of those lowercase forms. For example, *Burcu* received `+?`, whereas *burcu* yielded `burcu<NOM><Num:Sg><Poss:No><Case:Nom>` as its first analysis. These paired records show sensitivity to input case within this overlap. The lowercase reading may be a common word. The comparison cannot establish proper-name recognition or estimate recovery across the full proper-name inventory.

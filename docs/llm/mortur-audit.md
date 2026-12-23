@@ -1,5 +1,7 @@
 # Did MorTur process the benchmark?
 
+The [separate 60-input live check](mortur-probe.md) examines capitalization and the extraction of roots from marked stems. The evidence below comes from the historical batches.
+
 **Yes.** The 14 archived HFST batches dated 25 February 2026 contain one aligned response block for each of 28,900 benchmark inputs. Every one of the 23,874 blank MorTur cells corresponds to an explicit lookup response of the form `token<TAB>token<TAB>+?`. The remaining 5,026 cases have one or more candidate analyses. No response block was missing or unreadable. Each associated standard error file was empty.
 
 | Scope | Inputs | Explicit `+?` | At least one candidate | Candidates but failed predicate | Passed |

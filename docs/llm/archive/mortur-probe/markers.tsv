@@ -1,0 +1,10 @@
+source_id	token	reference	marked_stem	wrapper_root	preview	preview_matches
+control-N3	kitaplar	kitap	kita{rP}	kita	kitap	1
+IS_SD:3191	kitabı	kitap	kita{rP}	kita	kitap	1
+IS_UU:8	alkoller	alkol	alko{rEÜ}l	alko	alkol	1
+IS_UD:3	ağzı	ağız	ağ{synIn}z	ağ	ağız	1
+IS_UD:29	burnu	burun	bur{synUn}n	bur	burun	1
+F_SD:28	gidiyor	git	gi{rT}	gi	git	1
+F_GUDO:1	diyor	de	d{E}	d	de	1
+F_GUDO:2	yiyor	ye	y{E}	y	ye	1
+F_UD:1	ayrılıyor	ayır	ay{synIv}r	ay	ayır	1
