@@ -35,3 +35,7 @@ The [error analysis](docs/llm/error-analysis.md) links the discussion of Tables 
 and 8 to the archived evidence. The [diagnostic guide](docs/llm/diagnostics.md)
 explains how to rebuild the seven tables, inspect individual predictions and compare
 completed word-list runs without calling a model or analyzer.
+
+The [MorTur rescoring guide](docs/llm/mortur-roots.md) compares the historical
+and corrected root extraction on 28,900 fixed inputs. The [comparison workbook](docs/llm/archive/mortur-roots/tables.xlsx)
+and all ordered candidate expressions are available for offline verification.

@@ -8,6 +8,8 @@ We evaluate each system on the same 28,900 cases in 14 categories. We report cov
 
 ## Cases and reference forms
 
+The [MorTur root correction](mortur-roots.md) changes the wrapper's interpretation of lexical symbols. The historical and revised columns use identical candidate order, input casing and scoring rules. Existing prediction logs retain the roots recorded at capture time.
+
 Use [cases3.xlsx](../../Resources/Tests/cases3.xlsx), SHA-256 `078219114218a55cafe091eba7d07c1d2b6dbb40ca1faa0ee884a2089c45dd30`. Each sheet is headerless. Count physical cases, including each sheet's first row. Keep repeated tokens as distinct cases. The ID combines the sheet and the one-based row, e.g. `IS_KG:1`.
 
 | Categories | Cases | Token | Bare-form reference | Original pass rule |
