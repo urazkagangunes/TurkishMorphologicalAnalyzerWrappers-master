@@ -1,6 +1,6 @@
 # Reproducing the error analysis
 
-The [manuscript discussion](error-analysis.md) uses only the [seven archived tables](archive/errors/). The current Java reports contain additional evidence that the historical workbooks did not retain. Keep the two sets of results separate. The commands below run from the repository root and make no inference or analyzer requests.
+The [manuscript discussion](error-analysis.md) draws on the [seven archived tables](archive/errors/) and the [separate audit of recovered MorTur output](mortur-audit.md). The current Java reports contain additional evidence that the historical workbooks did not retain. Keep the two sets of results separate. The commands below run from the repository root and make no inference or analyzer requests.
 
 ## Rebuild the historical tables
 
