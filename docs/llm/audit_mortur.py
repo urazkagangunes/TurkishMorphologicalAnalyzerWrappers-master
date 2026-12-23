@@ -64,10 +64,34 @@ def parse_blocks(text, tokens):
 
 
 def root(expr):
+    """Original prefix extraction. Retained for checking the historical workbooks."""
     for delimiter in ("<", "{"):
         if expr.find(delimiter) > 0:
             expr = expr.split(delimiter, 1)[0]
     return expr.strip()
+
+
+def projected_root(expr):
+    """Independent audit of the source-backed stem symbols. No token or reference input."""
+    literal = {"rT": "t", "rK": "k", "rÇ": "ç", "rP": "p", "E": "e",
+               "rAI": "", "rAU": "", "rEİ": "", "rEÜ": ""}
+    vowels = dict(zip("IİUÜ", "ıiuü"))
+
+    def expand(match):
+        key = match[1]
+        if re.fullmatch(r"syn[IİUÜ]n|syn[IİU]v", key):
+            return vowels[key[3]]
+        if re.fullmatch(r"nc[IİUÜ]", key):
+            return vowels[key[2]]
+        require(key in literal, f"Unsupported symbol in {expr}")
+        return literal[key]
+
+    stem = expr.split("<", 1)[0].strip()
+    stem = re.sub(r"(.)\1\{DOUB\}$", r"\1", stem)
+    stem = re.sub(r"\{DOUB\}$", "", stem)
+    bare = re.sub(r"\{([^{}]*)\}", expand, stem)
+    require(bare and "{" not in bare and "}" not in bare, f"Invalid stem in {expr}")
+    return bare
 
 
 def decision(group, ref, analyses):
@@ -83,7 +107,7 @@ def digest(path):
 
 def extract(folder, groups, saved, dest):
     matched = locate(folder, groups)
-    files, ledger = [], []
+    files, ledger, expressions = [], [], []
     for group, cases in groups.items():
         source = matched[group]
         output = source.with_name(source.name.replace("mortur-in-", "mortur-out-"))
@@ -103,8 +127,10 @@ def extract(folder, groups, saved, dest):
             passed = decision(group, ref, values)
             require(passed == bool(saved[key][0]), f"Pooling changed the decision: {cid}")
             ledger.append([cid, "CANDIDATES" if values else "+?", len(values), len(old), int(passed)])
+            expressions.extend([cid, i, value] for i, value in enumerate(values, 1))
     write(dest, "batches.tsv", "group input_file input_sha256 output_file output_sha256 stderr_bytes", files)
     write(dest, "cases.tsv", "case_id raw_status raw_count workbook_count benchmark_pass", ledger)
+    write(dest, "expressions.tsv", "case_id position expression", expressions)
 
 
 def summarize(groups, saved, ledger, dest):

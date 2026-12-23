@@ -27,7 +27,11 @@ public class MainExcelLlamaParseOnly {
             System.out.println("--analyzer SYSTEM DIR [RESOURCE] | --tables OUT DIR... | --surface SYSTEM FORMAT FILE DIR [RESOURCE]");
             System.out.println("--suite ROOT SYSTEM... (e.g. dilbaz llama/ZERO qwen/ONE_A)");
             System.out.println("--surface-tables OUT DIR1 DIR2 [DIR...]");
+            System.out.println("--mortur-rescore OUT (offline, archived expressions only)");
             System.out.println("Conditions: " + Arrays.toString(MorphologyPrompt.values()));
+        } else if (args.length == 2 && args[0].equals("--mortur-rescore")) {
+            MorTurRescore.compare(benchmarkInputs(), Paths.get("docs/llm/archive/mortur"))
+                    .export(newDirectory(args[1]));
         } else if (args.length >= 3 && args[0].equals("--suite")) {
             suite(Paths.get(args[1]), Arrays.copyOfRange(args, 2, args.length));
         } else if (args.length >= 4 && args[0].equals("--surface-tables")) {

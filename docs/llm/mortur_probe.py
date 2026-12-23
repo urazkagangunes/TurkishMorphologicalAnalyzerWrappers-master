@@ -8,7 +8,7 @@ import shutil
 import subprocess
 
 from archive_tables import ROOT, SINGLE, read, require, write
-from audit_mortur import benchmark, digest, locate, lower_tr, parse_blocks, root
+from audit_mortur import benchmark, digest, locate, lower_tr, parse_blocks, projected_root, root
 
 PLAN = Path(__file__).with_name("mortur-probe-inputs.tsv")
 
@@ -54,7 +54,7 @@ def capture(folder, launcher, tokens):
     require(out.read_bytes().decode("utf-8").count("\r") == 0, "Unexpected CR in HFST response")
     print("Input SHA-256", digest(source), "output SHA-256", digest(out))
     # Preserve blank lines between response blocks and the Java adapter's complete output.
-    payload = {"tokens": tokens, "hfst": out.read_text(encoding="utf-8"),
+    payload = {"tokens": tokens, "root_policy": "projected-v1", "hfst": out.read_text(encoding="utf-8"),
                "java": [line.split("\t") for line in (work / "wrapper.tsv").read_text(encoding="utf-8").splitlines()]}
     with (folder / "responses.json").open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(payload, stream, ensure_ascii=False, indent=2)
@@ -79,17 +79,19 @@ def compare_archive(folder, plan, blocks, archive):
 
 def report(plan, payload, folder, archive):
     tokens = [row[2] for row in plan]
+    # Unversioned captures predate the correction and retain their original roots.
+    extract = {"prefix": root, "projected-v1": projected_root}[payload.get("root_policy", "prefix")]
     require(tokens == payload["tokens"], "Wrong input sequence")
     blocks = list(parse_blocks(payload["hfst"], tokens))
     expected, data, markers = [], [], []
     for (group, cid, token, reference), analyses in zip(plan, blocks):
-        roots = [root(a) for a in analyses]
+        roots = [extract(a) for a in analyses]
         if not analyses:
             expected.append([token, "0", "NA", "NA"])
         for i, (r, a) in enumerate(zip(roots, analyses), 1):
             expected.append([token, str(i), r, a])
         match = "NA" if reference == "NA" else int(reference in roots)
-        if match == 0 and analyses:
+        if match == 0 and analyses and extract is root:
             for stem in dict.fromkeys(a.split("<", 1)[0] for a in analyses):
                 if "{" not in stem:
                     continue

@@ -93,8 +93,9 @@ public class BenchmarkDiagnosticsTest {
         assertEquals("false", rows.get(4).get("benchmark_pass"));
         assertEquals("TOLERANCE_ONLY", rows.get(6).get("outcome"));
         assertEquals("true", rows.get(6).get("benchmark_pass"));
-        assertEquals("ROOT_MISMATCH", rows.get(8).get("outcome"));
-        assertEquals("alko", rows.get(8).get("first_root"));
+        assertEquals("FIRST_MATCH", rows.get(8).get("outcome"));
+        assertEquals("alkol", rows.get(8).get("first_root"));
+        assertEquals(nativeExpr, rows.get(8).get("first_expression"));
         assertEquals("true", rows.get(8).get("marker_review"));
         assertEquals("ROOT_UNAVAILABLE", rows.get(10).get("outcome"));
         assertEquals("NO_ANALYSIS", rows.get(12).get("outcome"));
@@ -112,7 +113,7 @@ public class BenchmarkDiagnosticsTest {
             assertEquals(Integer.parseInt(summary.get("n")), total);
             if (summary.get("scope").equals("ALL")) {
                 assertEquals("7", summary.get("n"));
-                assertEquals(summary.get("system").equals("mortur") ? "4" : "5", summary.get("benchmark_failed"));
+                assertEquals(summary.get("system").equals("mortur") ? "3" : "5", summary.get("benchmark_failed"));
             }
         }
         assertEquals(rows, read(dir, "matchedcases"));
