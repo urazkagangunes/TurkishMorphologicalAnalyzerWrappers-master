@@ -1,0 +1,13 @@
+list	system	types_with_states	logged_types	pct_of_types	logged_rows	unlinked_log_rows	file
+F_VERB	Dilbaz	516163	16	0.0031	16	0	Results/Outputs/dilbaz-fiil.tsv
+F_VERB	Zemberek	516163	285249	55.2634	285249	0	Results/Outputs/zemberek-fiil.tsv
+F_VERB	GoogleAnalyzer	516163	76097	14.7428	95006	0	Results/Outputs/google-fiil.tsv
+F_VERB	MorTur	516163	224266	43.4487	285665	0	Results/Outputs/mortur-fiil3.tsv
+F_VERB	TRMorph	516163	139852	27.0945	139852	0	Results/TRMorph-fiil.txt
+F_VERB	SakOffline	516163	277675	53.7960	277675	0	Results/sak-fiil.txt
+IS_NOUN_ADJ	Dilbaz	4500	1	0.0222	1	0	Results/Outputs/dilbaz-isim.tsv
+IS_NOUN_ADJ	Zemberek	4500	619	13.7556	619	0	Results/Outputs/zemberek-isim.tsv
+IS_NOUN_ADJ	GoogleAnalyzer	4500	1374	30.5333	1772	0	Results/Outputs/google-isim.tsv
+IS_NOUN_ADJ	MorTur	4500	2049	45.5333	2957	0	Results/Outputs/mortur-isim3.tsv
+IS_NOUN_ADJ	TRMorph	4500	674	14.9778	674	0	Results/TRMorph-isim.txt
+IS_NOUN_ADJ	SakOffline	4500	354	7.8667	354	0	Results/sak-isim.txt

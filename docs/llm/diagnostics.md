@@ -25,6 +25,11 @@ The first prefix is a diagnostic approximation. The archive preserves only the f
 
 ### Historical Llama and word lists
 
+The [Section 4.3 audit](wordlist-origin.md) traces the source workbook, the
+three later entries and the distinct spellings with archived state paths.
+Use its [log counts](archive/wordlist/logs.tsv) for the February input scope.
+The overlap analysis below uses the lists as they stand today.
+
 [llama-patterns.tsv](archive/errors/llama-patterns.tsv) encodes zero-, one- and few-shot expression presence in that order. A `Y` indicates an expression and an `N` a blank cell. The four zero-shot batch workbooks and the one- and few-shot workbooks under `Resources/Tests/llama-parse-*.xlsx` must each yield the same 28,886 IDs after merging matching batch duplicates. Physical row one is absent in each of the 14 groups. The audit excludes these missing inputs from the historical comparison and makes no claim about their responses. [llama-examples.tsv](archive/errors/llama-examples.tsv) contains the first observed case per category and pattern. To compare zero-shot to few-shot, sum `NNY` and `NYY` for gains, then `YNN` and `YYN` for losses within each scope.
 
 [word-list-overlap.tsv](archive/errors/word-list-overlap.tsv) joins exact distinct trimmed strings in `Datas/F_VERB` and `Datas/IS_NOUN_ADJ` to the corresponding `Outputs/DilbazWrapper_*.txt` records and the selected unparsed files under `Results/`. Each row identifies the chosen log. Logged strings are partitioned by the presence of a saved Dilbaz candidate, a recorded zero count or a missing record. [word-list-examples.tsv](archive/errors/word-list-examples.tsv) preserves input and log multiplicities for four selected forms per list and identifies every missing Dilbaz record. A negative log alone cannot recover other systems' positive expressions or distinguish technical failures from empty analyses.

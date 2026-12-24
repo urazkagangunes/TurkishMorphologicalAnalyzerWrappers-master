@@ -10,9 +10,10 @@ Run from the repository root with JDK 17, Maven 3.9 and Python 3.9 or later. Use
 git rev-parse HEAD
 mvn test
 python docs/llm/archive_tables.py target/archive-check
+python docs/llm/wordlist_origin.py target/wordlist-review
 ```
 
-The Python script uses only the standard library. It checks membership against the workbook, verifies duplicate zero-shot batch rows before merging and reconstructs the following archived evidence.
+Both Python scripts use only the standard library. The first checks membership against the workbook and verifies duplicate zero-shot batch rows before merging. The second reproduces the Section 4.3 inventory and the proposed Table 8 from archived spellings, source metadata and logs.
 
 | Paper item | Source and reproducible output | Interpretation |
 | --- | --- | --- |
@@ -20,7 +21,7 @@ The Python script uses only the standard library. It checks membership against t
 | Table 5 | [Six systems](archive/table5.tsv) from the stored pass flags in that workbook | Historical category rates, micro and macro means for the full and non-name groups |
 | ITU comparison | [Identical 3,870 cases](archive/itu-matched.tsv) from the restricted ITU workbook and the matching rows of the six systems | Excludes both IS_OA and IS_SD. An ITU ranking over 28,900 inputs cannot be derived from this subset. |
 | Table 7 | [Three historical Llama conditions](archive/table7.tsv) and [14 omitted IDs](archive/omitted.tsv) | Expression presence on the same 28,886 archived cases per condition. No responses are imputed. |
-| Table 8 | [Word-list log audit](archive/table8-log-audit.tsv) with exact source paths | Counts distinct logged forms over distinct inputs. Old logs differ in duplicate handling and can include operational errors. |
+| Table 8 | [Source audit and draft](wordlist-origin.md) and [historical log counts](archive/wordlist/logs.tsv) | Counts distinct logged forms over distinct February input spellings. Old logs differ in duplicate handling and can include operational errors. |
 | Table 9 | The local corpus summary contains only a header. The unparsed log alone cannot establish completed runs or denominators. | Runtimes and final counts remain unavailable for those runs. New completed surface runs produce both counts and rates. |
 
 The [benchmark provenance study](benchmark-origin.md) distinguishes the archived files, author reports and available software evidence. Replaying the old SakOffline adapter's last-candidate behavior reproduces every archived display and decision. Eleven input spellings lack a source record. The revised adapter preserves the entire sequence and reads the last record even without a trailing blank line. Keep its future results separate from the historical column.
@@ -37,7 +38,7 @@ One-shot produces 3,308 fewer expressions than zero-shot on proper names and 53 
 
 The historical analyzer ordering is also sensitive to this choice. TRMorph passes 18,283 cases and SakOffline passes 18,123 on the full workbook. Outside IS_OA, SakOffline passes 5,477 and TRMorph passes 3,278 of 9,840. MorTur has zero recorded passes for 19,060 proper names, while 1,283 of its 1,657 passes occur in F_GUD. Its pooled rate therefore changes from 5.73% to 16.84% when names are removed. These counts localize the differences. The archived first expression alone cannot distinguish a missing lexical entry from a mismatch in root extraction or a launcher failure.
 
-The current word lists contain 686,649 nonblank verb rows (516,166 distinct strings) and 7,376 nonblank noun–adjective rows (4,500 distinct strings). Each nonblank row counts once in the new surface runs. Historical percentages in the log audit instead use distinct strings in both numerator and denominator. The historical counts alone do not establish out-of-vocabulary status.
+The current word lists contain 686,649 nonblank verb rows (516,166 distinct strings) and 7,376 nonblank noun–adjective rows (4,500 distinct strings). Each nonblank row counts once in new surface runs. The [original log audit](archive/table8-log-audit.tsv) uses the current distinct spellings. The [February comparison](archive/wordlist/logs.tsv) uses the 516,163 verb spellings that predate the three later additions and the same 4,500 spellings on the second list. Neither comparison establishes out-of-vocabulary status.
 
 ## Run and resume when an experiment has been authorized
 

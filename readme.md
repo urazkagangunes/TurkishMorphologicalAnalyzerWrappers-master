@@ -24,6 +24,10 @@ The [benchmark provenance study](docs/llm/benchmark-origin.md) traces all 28,900
 cases to the archived workbooks, compares the 2019 and 2026 decisions and
 reports how dictionary overlap affects the Dilbaz and Zemberek comparison.
 
+The [Section 4.3 source audit](docs/llm/wordlist-origin.md) documents the two
+word lists, inferred bases, state paths, repeated spellings and dictionary
+matches. It reconstructs the historical denominators and a draft of Table 8.
+
 The [shared scoring guide](docs/llm/scoring.md) defines benchmark pass, coverage and
 bare-form recovery for both analyzers and LLMs. It includes the offline replay command,
 the archived checks, the table denominators and a draft paragraph for the paper.

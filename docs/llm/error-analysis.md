@@ -39,6 +39,11 @@ For *Aanya* (IS_OA:4), only the few-shot condition records an expression, `Aanya
 
 ### Table 8. Which word forms separate the analyzers?
 
+The [source audit](wordlist-origin.md) verifies the export and separates the
+three additions from the February comparison. The examples below use current
+list occurrences. The [historical log table](archive/wordlist/logs.tsv) uses
+distinct spellings that have a recorded state path.
+
 The archives support a comparison of recorded outcomes for identical spellings. Dilbaz's first expressions for *bağırıl* and *katıldır* contain `PASS` and `CAUS`, respectively. The former occurs in the Zemberek and GoogleAnalyzer unparsed logs. The latter occurs in the MorTur, TRMorph and SakOffline logs. In the noun–adjective list, Dilbaz displays a derivational boundary before `ADJ+WITH` for *evlerli*, which occurs in the Zemberek, MorTur and SakOffline logs. These examples identify specific divergences involving derived forms. A negative log alone cannot identify the particular rule, dictionary entry or wrapper operation responsible.
 
 | Form | Input occurrences | Archived Dilbaz first expression | Systems whose selected unparsed logs contain the spelling |

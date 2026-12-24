@@ -1,0 +1,15 @@
+list	system	inferred_bases	matched_keys	matched_pct
+F_VERB	Dilbaz	24	24	100.0000
+F_VERB	Zemberek	24	24	100.0000
+F_VERB	TRMorph	24	22	91.6667
+F_VERB	GoogleAnalyzer	24	19	79.1667
+F_VERB	MorTur	24	24	100.0000
+F_VERB	SakOffline	24	NA	NA
+F_VERB	ITUWeb	24	NA	NA
+IS_NOUN_ADJ	Dilbaz	12	12	100.0000
+IS_NOUN_ADJ	Zemberek	12	12	100.0000
+IS_NOUN_ADJ	TRMorph	12	11	91.6667
+IS_NOUN_ADJ	GoogleAnalyzer	12	11	91.6667
+IS_NOUN_ADJ	MorTur	12	10	83.3333
+IS_NOUN_ADJ	SakOffline	12	NA	NA
+IS_NOUN_ADJ	ITUWeb	12	NA	NA

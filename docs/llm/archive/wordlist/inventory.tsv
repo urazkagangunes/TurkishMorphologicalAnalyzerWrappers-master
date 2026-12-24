@@ -1,0 +1,3 @@
+list	sheet_rows_incl_header	list_rows	list_types	rows_with_states	types_with_states	repeat_rows	repeated_types	distinct_paths	distinct_form_path_pairs	start_states	inferred_bases	dilbaz_empty_types	rows_with_empty_type
+F_VERB	686650	686649	516166	686646	516163	170483	118654	46334	685510	23	24	16	21
+IS_NOUN_ADJ	7377	7376	4500	7376	4500	2876	1654	175	7210	11	12	1	1
