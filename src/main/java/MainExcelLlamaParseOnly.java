@@ -29,7 +29,10 @@ public class MainExcelLlamaParseOnly {
             System.out.println("--surface-tables OUT DIR1 DIR2 [DIR...]");
             System.out.println("--mortur-rescore OUT (offline, archived expressions only)");
             System.out.println("--benchmark-lexicons OUT (offline membership check only)");
+            System.out.println("--wordlist-lexicons OUT (offline membership of inferred bases)");
             System.out.println("Conditions: " + Arrays.toString(MorphologyPrompt.values()));
+        } else if (args.length == 2 && args[0].equals("--wordlist-lexicons")) {
+            BenchmarkLexicons.wordListSnapshot(newDirectory(args[1]));
         } else if (args.length == 2 && args[0].equals("--benchmark-lexicons")) {
             BenchmarkLexicons.snapshot(benchmarkInputs(), newDirectory(args[1]));
         } else if (args.length == 2 && args[0].equals("--mortur-rescore")) {

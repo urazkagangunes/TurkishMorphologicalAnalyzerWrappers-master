@@ -12,6 +12,14 @@ import static org.junit.Assert.assertEquals;
 public class BenchmarkLexiconsTest {
     @Rule public TemporaryFolder temp = new TemporaryFolder();
 
+    @Test public void reproduceWordListKeysWithoutParsing() throws Exception {
+        Path out = temp.getRoot().toPath().resolve("word-lists");
+        MainExcelLlamaParseOnly.main(new String[]{"--wordlist-lexicons", out.toString()});
+        List<String> expected = Files.readAllLines(Paths.get("docs/llm/archive/wordlist-source/java-keys.tsv"));
+        assertEquals(37, expected.size());
+        assertEquals(expected, Files.readAllLines(out.resolve("java-keys.tsv")));
+    }
+
     @Test public void reproduceEveryPublishedLexicalLookupWithoutParsing() throws Exception {
         Path out = temp.getRoot().toPath().resolve("lexicons");
         MainExcelLlamaParseOnly.main(new String[]{"--benchmark-lexicons", out.toString()});
