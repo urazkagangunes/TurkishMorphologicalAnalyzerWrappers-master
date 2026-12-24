@@ -1,0 +1,76 @@
+system	id	surface	reference	event	old_flag	new_flag	old_display	new_display
+Dilbaz	IS_OA:22	Abaza	NA	count_only	1	1	abaza+NOUN+A3SG+PNON+NOM (1 parses)	abaza+NOUN+A3SG+PNON+NOM (2 parses)
+Dilbaz	IS_OA:35	Abd	NA	expression	1	1	abd+NOUN+PROP+A3SG+PNON+NOM (1 parses)	abd+NOUN+A3SG+PNON+NOM (2 parses)
+Dilbaz	IS_OA:427	Ağaoğlu	NA	loss	1	0	ağaoğlu+NOUN+A3SG+PNON+NOM (2 parses)	NA
+Dilbaz	IS_OA:2240	B	NA	gain	0	1	NA	b+NOUN+PROP+A3SG+PNON+NOM (1 parses)
+Dilbaz	IS_UU:3	aculler	acul	loss	1	0	acul+NOUN+A3PL+PNON+NOM (2 parses)	NA
+Dilbaz	IS_UU:18	avmler	avm	gain	0	1	NA	avm+NOUN+A3PL+PNON+NOM (2 parses)
+Dilbaz	IS_UU:261	radikaller	radikal	expression	1	1	radikal+ADJ^DB+VERB+ZERO+PRES+A3PL (3 parses)	radikal+ADJ^DB+NOUN+ZERO+A3PL+PNON+NOM (2 parses)
+Dilbaz	IS_BILES:19	akıldışları	NA	loss	1	0	akıldış+NOUN+A3PL+P3PL+NOM (3 parses)	NA
+Dilbaz	IS_BILES:288	denizısırganları	NA	expression	1	1	denizısırgan+NOUN+A3PL+P3PL+NOM (4 parses)	denizısırganları+NOUN+A3SG+PNON+NOM (1 parses)
+Dilbaz	IS_BI_SI:10	amerikapireleri	amerikapiresi	loss	1	0	amerikapire+NOUN+A3PL+P3PL+NOM (3 parses)	NA
+Dilbaz	IS_CA:29	ayaksızlar	NA	count_only	1	1	ayak+NOUN+A3SG+PNON+NOM^DB+ADJ+WITHOUT^DB+NOUN+ZERO+A3PL+PNON+NOM (3 parses)	ayak+NOUN+A3SG+PNON+NOM^DB+ADJ+WITHOUT^DB+NOUN+ZERO+A3PL+PNON+NOM (5 parses)
+Dilbaz	IS_CA:38	bankalararası	NA	loss	1	0	bankalararası+NOUN+A3PL+PNON+NOM (1 parses)	NA
+Dilbaz	IS_CA:126	etçiller	NA	expression	1	1	etçil+NOUN+A3PL+PNON+NOM (3 parses)	etçil+ADJ^DB+NOUN+ZERO+A3PL+PNON+NOM (3 parses)
+Dilbaz	IS_ST:13	hâllı	hâl	loss	1	0	hâl+NOUN+A3SG+P3SG+NOM (3 parses)	NA
+Dilbaz	IS_SD:4	abadı	abat	loss	1	0	abat+NOUN+A3SG+P3SG+NOM (2 parses)	NA
+Dilbaz	IS_SD:96	akılcılığı	akılcılık	expression	1	1	akılcılık+NOUN+A3SG+P3SG+NOM (2 parses)	akılcı+ADJ^DB+NOUN+NESS+A3SG+P3SG+NOM (4 parses)
+Dilbaz	IS_SD:100	akışmazlığı	akışmazlık	count_only	1	1	akış+VERB+NEG+AOR^DB+ADJ+ZERO^DB+NOUN+NESS+A3SG+P3SG+NOM (7 parses)	akış+VERB+NEG+AOR^DB+ADJ+ZERO^DB+NOUN+NESS+A3SG+P3SG+NOM (6 parses)
+Dilbaz	IS_SD:5011	şişkebabı	şişkebap	gain	0	1	NA	şişkebap+NOUN+A3SG+P3SG+NOM (2 parses)
+Dilbaz	F_SD:12	başediyor	başet	loss	1	0	başet+VERB+POS+PROG1+A3SG (1 parses)	NA
+Dilbaz	F_SD:26	gaslediyor	gaslet	count_only	1	1	gaslet+VERB+POS+PROG1+A3SG (1 parses)	gaslet+VERB+POS+PROG1+A3SG (2 parses)
+Dilbaz	F_GUD:8	adançlıyor	adançla	loss	1	0	adançla+VERB+POS+PROG1+A3SG (1 parses)	NA
+Dilbaz	F_GUD:53	aralıyor	arala	expression	1	1	arala+VERB+POS+PROG1+A3SG (1 parses)	ara+VERB^DB+VERB+PASS+POS+PROG1+A3SG (2 parses)
+Dilbaz	F_GUD:291	deniyor	dene	count_only	1	1	de+VERB^DB+VERB+REFLEX+POS+PROG1+A3SG (3 parses)	de+VERB^DB+VERB+REFLEX+POS+PROG1+A3SG (2 parses)
+Dilbaz	IS_UD:5	aklı	akıl	expression	1	1	akıl+NOUN+A3SG+P3SG+NOM (2 parses)	aklı+ADJ (3 parses)
+Dilbaz	IS_UD:8	akidi	akit	loss	1	0	akit+NOUN+A3SG+P3SG+NOM (2 parses)	NA
+Dilbaz	F_UD:1	ayrılıyor	ayır	count_only	1	1	ayrıl+VERB+POS+PROG1+A3SG (2 parses)	ayrıl+VERB+POS+PROG1+A3SG (3 parses)
+Dilbaz	F_UD:2	buyruluyor	buyur	expression	1	1	buyrul+VERB+POS+PROG1+A3SG (2 parses)	buyur+VERB^DB+VERB+PASS+POS+PROG1+A3SG (1 parses)
+Dilbaz	F_UD:6	dışavruluyor	dışavur	loss	1	0	dışavur+VERB^DB+VERB+PASS+POS+PROG1+A3SG (1 parses)	NA
+Zemberek	IS_OA:34	Abc	NA	expression	1	1	abc+Noun+Abbrv+A3sg (1 parses)	abc+Noun+Prop+A3sg (1 parses)
+Zemberek	IS_OA:182	Abide	NA	count_only	1	1	abide+Adj (5 parses)	abide+Adj (4 parses)
+Zemberek	IS_OA:184	Abidinoğlu	NA	loss	1	0	abidinoğlu+Noun+Prop+A3sg (1 parses)	NA
+Zemberek	IS_UU:2	abcler	abc	expression	1	1	abc+Noun+Abbrv+A3pl (2 parses)	abc+Noun+Prop+A3pl (2 parses)
+Zemberek	IS_UU:36	celaller	celal	count_only	1	1	celal+Noun+A3pl (3 parses)	celal+Noun+A3pl (2 parses)
+Zemberek	IS_UUU:9	yarlar	yar	expression	1	1	yar+Noun+Prop+A3pl (4 parses)	yar+Noun+A3pl (2 parses)
+Zemberek	IS_BILES:2	adaçayları	NA	loss	1	0	adaçay+Noun+A3sg+P3pl (8 parses)	NA
+Zemberek	IS_BILES:201	çakmaktaşları	NA	expression	1	1	çakmaktaş+Noun+Prop+A3sg+P3pl (8 parses)	çakmaktaş+Noun+A3sg+P3pl (8 parses)
+Zemberek	IS_BILES:275	değirmentaşları	NA	count_only	1	1	değirmentaş+Noun+A3sg+P3pl (8 parses)	değirmentaş+Noun+A3sg+P3pl (4 parses)
+Zemberek	IS_BI_SI:8	alınyazıları	alınyazısı	expression	1	1	alınyazı+Noun+Prop+A3sg+P3pl (8 parses)	alınyazı+Noun+A3sg+P3pl (4 parses)
+Zemberek	IS_BI_SI:194	yerelmaları	yerelması	count_only	1	1	yerelma+Noun+A3sg+P3pl (8 parses)	yerelma+Noun+A3sg+P3pl (4 parses)
+Zemberek	IS_CA:22	asar	NA	count_only	1	1	as+Verb+Aor+A3sg (4 parses)	as+Verb+Aor+A3sg (3 parses)
+Zemberek	IS_CA:28	avam	NA	expression	1	1	ava+Noun+Prop+A3sg+P1sg (2 parses)	avam+Noun+A3sg (1 parses)
+Zemberek	IS_ST:9	haccı	hac	expression	1	1	hacc+Noun+A3sg+Acc (5 parses)	hacc+Noun+Prop+A3sg+Acc (5 parses)
+Zemberek	IS_ST:11	hakkı	hak	count_only	1	1	hakk+Noun+Prop+A3sg+Acc (7 parses)	hakk+Noun+Prop+A3sg+Acc (6 parses)
+Zemberek	IS_SD:5	abazanlığı	abazanlık	count_only	0	0	abazan+Adj^DB+Noun+Ness+A3sg+Acc (4 parses)	abazan+Adj^DB+Noun+Ness+A3sg+Acc (2 parses)
+Zemberek	IS_SD:6	abdallığı	abdallık	expression	0	0	abdal+Noun+A3sg^DB+Noun+Ness+A3sg+Acc (4 parses)	abdal+Noun+Prop+A3sg^DB+Noun+Ness+A3sg+Acc (4 parses)
+Zemberek	IS_SD:20	acıbalığı	acıbalık	loss	1	0	acıbalığ+Noun+A3sg+Acc (2 parses)	NA
+Zemberek	F_GUD:1311	yenişemiyor	yenişeme	expression	0	0	yeniş+Verb^DB+Verb+Able+Neg+Prog1+A3sg (1 parses)	yeniş+Verb+Unable+Prog1+A3sg (1 parses)
+Zemberek	IS_UD:3	ağzı	ağız	count_only	1	1	ağz+Noun+A3sg+Acc (3 parses)	ağz+Noun+A3sg+Acc (2 parses)
+Zemberek	IS_UD:35	çatalağzı	çatalağız	expression	0	0	çatalağzı+Noun+A3sg (3 parses)	çatalağzı+Noun+Prop+A3sg (3 parses)
+Zemberek	IS_KG:25	rengi	renk	count_only	1	1	reng+Noun+A3sg+Acc (4 parses)	reng+Noun+A3sg+Acc (2 parses)
+TRMorph	IS_OA:292	Adanan	NA	expression	1	1	ada<V><pass><part:pres><Adj> (20 parses)	ada<V><pass><cv:ye><Adv><0><N><p2s> (20 parses)
+TRMorph	IS_UU:201	makuller	makul	expression	1	1	makul<Adj:mredup><0><N><0><V><cpl:pres><3p> (67 parses)	şakul<N:mredup><0><V><cpl:pres><3p> (67 parses)
+TRMorph	IS_CA:90	doğuranlar	NA	expression	1	1	doğ<V><caus><part:pres><Adj><0><V><cpl:pres><3p> (66 parses)	doğ<V><caus><cv:ye><Adv><0><N><p2s><0><V><cpl:pres><3p> (66 parses)
+TRMorph	IS_ST:23	rabbi	rab	expression	1	1	rab<N><acc> (8 parses)	rab<N><p3s> (8 parses)
+TRMorph	IS_SD:150	aldırışsızlığı	aldırışsızlık	expression	0	0	al<V><caus><yis><N><p3s><siz><Adv><0><N><lik><N><p3s> (448 parses)	al<V><caus><vn:yis><N><p3s><siz><Adv><0><N><lik><N><p3s> (448 parses)
+TRMorph	F_SD:60	methediyor	methet	expression	1	1	methet<V:mredup><cont> (6 parses)	fethet<V:mredup><cont> (6 parses)
+TRMorph	F_GUD:757	kürüyor	küre	expression	1	1	küre<V><cont> (4 parses)	kürü<V><cont> (4 parses)
+TRMorph	IS_UD:42	evci	eviç	expression	1	1	eviç<N><p3s> (32 parses)	ev<N:partial><ci><N> (32 parses)
+TRMorph	IS_KG:11	gongu	gonk	expression	1	1	gong<N><acc> (16 parses)	gong<N><p3s> (16 parses)
+ITUWeb	IS_UU:2	abcler	abc	loss	1	0	abc+Guess+Noun+A3pl+Pnon+Nom (3 parses)	abcler+? (1 parses)
+ITUWeb	IS_UU:4	agler	ag	expression	0	0	agler+Guess+Noun+A3sg+Pnon+Nom (1 parses)	agler+? (1 parses)
+ITUWeb	IS_UUU:1	boller	bol	loss	1	0	bol+Guess+Noun+A3pl+Pnon+Nom (3 parses)	boller+? (1 parses)
+ITUWeb	IS_UUU:5	yârler	yâr	expression	0	0	yar+Guess+Noun+A3pl+Pnon+Nom (3 parses)	yârler+? (1 parses)
+ITUWeb	IS_BILES:5	adapazarları	NA	expression	1	1	adapazar+Guess+Noun+A3pl+P3pl+Nom (7 parses)	adapazarları+? (1 parses)
+ITUWeb	IS_BI_SI:4	âdemelmaları	âdemelması	expression	0	0	ademelma+Guess+Noun+A3pl+P3pl+Nom (7 parses)	âdemelmaları+? (1 parses)
+ITUWeb	IS_BI_SI:5	ağaçküpeleri	ağaçküpesi	loss	1	0	ağaçküpe+Guess+Noun+A3pl+P3pl+Nom (7 parses)	ağaçküpeleri+? (1 parses)
+ITUWeb	IS_CA:3	açıktohumlular	NA	expression	1	1	açıktohum+Guess+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Zero+A3pl+Pnon+Nom (6 parses)	açıktohumlular+? (1 parses)
+ITUWeb	IS_ST:3	ceddi	ced	loss	1	0	ced+Guess+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg (4 parses)	ceddi+? (1 parses)
+ITUWeb	IS_ST:4	cerri	cer	expression	0	0	cerr+Guess+Noun+A3sg+Pnon+Acc (3 parses)	cerri+? (1 parses)
+ITUWeb	F_SD:12	başediyor	başet	expression	0	0	başediyor+Guess+Noun+A3sg+Pnon+Nom (1 parses)	başediyor+? (1 parses)
+ITUWeb	F_GUD:36	alevliyor	alevle	expression	0	0	alevliyor+Guess+Noun+A3sg+Pnon+Nom (1 parses)	alevliyor+? (1 parses)
+ITUWeb	IS_UD:2	âczi	âciz	expression	0	0	aczi+Guess+Noun+A3sg+Pnon+Nom (1 parses)	âczi+? (1 parses)
+ITUWeb	F_UD:6	dışavruluyor	dışavur	expression	0	0	dışavruluyor+Guess+Noun+A3sg+Pnon+Nom (1 parses)	dışavruluyor+? (1 parses)
+ITUWeb	IS_KG:3	cöngü	cönk	loss	1	0	cöng+Guess+Noun+A3sg+Pnon+Acc (5 parses)	cöngü+? (1 parses)
+ITUWeb	IS_KG:24	rengârengi	rengârenk	expression	0	0	rengareng+Guess+Noun+A3sg+Pnon+Acc (5 parses)	rengârengi+? (1 parses)

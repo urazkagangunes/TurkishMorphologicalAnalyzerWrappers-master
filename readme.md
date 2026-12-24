@@ -20,6 +20,10 @@ Run `mvn test` for the offline checks. The [LLM reproduction guide](docs/llm/REA
 lists the three local Ollama models, seven prompt conditions, benchmark provenance and
 commands to reproduce the one-token connectivity check. No full evaluation runs by default.
 
+The [benchmark provenance study](docs/llm/benchmark-origin.md) traces all 28,900
+cases to the archived workbooks, compares the 2019 and 2026 decisions and
+reports how dictionary overlap affects the Dilbaz and Zemberek comparison.
+
 The [shared scoring guide](docs/llm/scoring.md) defines benchmark pass, coverage and
 bare-form recovery for both analyzers and LLMs. It includes the offline replay command,
 the archived checks, the table denominators and a draft paragraph for the paper.

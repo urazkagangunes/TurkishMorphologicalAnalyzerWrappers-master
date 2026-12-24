@@ -23,7 +23,7 @@ The Python script uses only the standard library. It checks membership against t
 | Table 8 | [Word-list log audit](archive/table8-log-audit.tsv) with exact source paths | Counts distinct logged forms over distinct inputs. Old logs differ in duplicate handling and can include operational errors. |
 | Table 9 | The local corpus summary contains only a header. The unparsed log alone cannot establish completed runs or denominators. | Runtimes and final counts remain unavailable for those runs. New completed surface runs produce both counts and rates. |
 
-The archived results describe the files available in this repository. They do not establish which software produced every historical column. In particular, the old SakOffline adapter could overwrite earlier candidates in a result array. The revised adapter preserves the entire sequence and reads the last record even without a trailing blank line. Recompute its results before drawing conclusions about this change.
+The [benchmark provenance study](benchmark-origin.md) distinguishes the archived files, author reports and available software evidence. Replaying the old SakOffline adapter's last-candidate behavior reproduces every archived display and decision. Eleven input spellings lack a source record. The revised adapter preserves the entire sequence and reads the last record even without a trailing blank line. Keep its future results separate from the historical column.
 
 ### Interpretation of the archived comparison
 

@@ -1,0 +1,16 @@
+source	system	n	previous	current	gains	losses	display_changed	expr_changed	count_changed
+cases3-results-v2.xlsx	Dilbaz	3870	3740	3532	5	213	260	225	257
+dilbaz-results-only-2025.xlsx	Dilbaz	28900	27812	27812	0	0	0	0	0
+dilbaz-results-only-2026.xlsx	Dilbaz	28900	27812	27812	0	0	0	0	0
+dilbaz-zemberek-2026.xlsx	Dilbaz	28900	27812	27812	0	0	0	0	0
+dilbaz-zemberek-2026.xlsx	Zemberek	28900	19866	19866	0	0	0	0	0
+dilbaz-trmoprh-2026.xlsx	Dilbaz	3870	3532	3532	0	0	0	0	0
+dilbaz-trmoprh-2026.xlsx	TRMorph	3870	1253	1253	0	0	0	0	0
+dilbaz-Sak-2026.xlsx	Dilbaz	28900	27812	27812	0	0	0	0	0
+dilbaz-Sak-2026.xlsx	SakOffline	28900	18123	18123	0	0	0	0	0
+dilbaz-google-deneme2-full-2026.xlsx	Dilbaz	28900	27812	27812	0	0	0	0	0
+dilbaz-google-deneme2-full-2026.xlsx	GoogleAnalyzer	28900	17690	17690	0	0	0	0	0
+dilbaz-mortur-deneme3-full-2026.xlsx	Dilbaz	28900	27812	27812	0	0	0	0	0
+dilbaz-mortur-deneme3-full-2026.xlsx	MorTur	28900	1657	1657	0	0	0	0	0
+dilbaz-zemberek-itu-(IS_OA - IS_SD removed)-2026.xlsx	Dilbaz	3870	3532	3532	0	0	0	0	0
+dilbaz-zemberek-itu-(IS_OA - IS_SD removed)-2026.xlsx	Zemberek	3870	2869	2869	0	0	0	0	0

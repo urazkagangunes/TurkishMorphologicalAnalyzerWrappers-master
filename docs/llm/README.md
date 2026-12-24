@@ -53,6 +53,11 @@ The examples retain their complete stems. [The input test](../../src/test/java/T
 
 ## Inputs and scoring boundaries
 
+The [benchmark provenance study](benchmark-origin.md) documents inherited inputs and
+bare forms, the evidence for reprocessing in 2026 and the limits of comparisons on
+lexicon-generated items. Its [case register](archive/origin/cases.tsv) includes
+each sheet's first row, even where the historical Llama exports omitted it.
+
 The historical [wrapper](https://github.com/urazkagangunes/TurkishMorphologicalAnalyzerWrappers-master/blob/a6654ac8cc00683b1a16e6507ba912a721337e1e/src/main/java/Wrappers/LlamaTurkish/LlamaTurkishWrapper.java) included `ahenk` in its JSON illustration, including the nominal zero-shot condition. The historical reader also skipped the first row of each sheet. The old 28,886-case spreadsheets are unchanged. Treat revised prompts, case counts and strict validation as a new protocol.
 
 [Resources/Tests/cases3.xlsx](../../Resources/Tests/cases3.xlsx) is the existing benchmark, Git blob `2878ff38e1e4cc3d57f43d559bf2f3305c783e92`, SHA-256 `078219114218a55cafe091eba7d07c1d2b6dbb40ca1faa0ee884a2089c45dd30`. The workbook has no header rows. The [reader](../../src/main/java/Tests/LlamaParseOnlyRunner.java) uses column A for IS_OA, IS_BILES and IS_CA and column B for the other 11 groups. Both cells blank means no case. Case IDs combine sheet name and one-based physical row number, for example `F_GUDO:1`. The offline test checks 28,900 distinct IDs including all 14 first rows. The smoke input has its own ID and is excluded from benchmark reporting.
