@@ -27,6 +27,8 @@ public class MainExcelLlamaParseOnly {
             System.out.println("--prompts FILE | --smoke DIR | --run llama|qwen|aya CONDITION DIR | --score DIR FILE");
             System.out.println("--analyzer SYSTEM DIR [RESOURCE] | --tables OUT DIR... | --surface SYSTEM FORMAT FILE DIR [RESOURCE]");
             System.out.println("--suite ROOT SYSTEM... (e.g. dilbaz llama/ZERO qwen/ONE_A)");
+            System.out.println("--llm-plan OUT (offline) | --llm-tables ROOT OUT (offline replay of 21 completed logs)");
+            System.out.println("--llm-suite ROOT (starts or resumes the full 21-condition experiment)");
             System.out.println("--surface-tables OUT DIR1 DIR2 [DIR...]");
             System.out.println("--mortur-rescore OUT (offline, archived expressions only)");
             System.out.println("--sakmp-check OUT FST (only ten fixed inputs) | --analyzer sakmp DIR FST");
@@ -46,8 +48,27 @@ public class MainExcelLlamaParseOnly {
         } else if (args.length == 2 && args[0].equals("--mortur-rescore")) {
             MorTurRescore.compare(benchmarkInputs(), Paths.get("docs/llm/archive/mortur"))
                     .export(newDirectory(args[1]));
+        } else if (args.length == 2 && args[0].equals("--llm-plan")) {
+            LlmPlan plan = new LlmPlan(benchmarkInputs().size());
+            plan.export(newDirectory(args[1]));
+        } else if (args.length == 3 && args[0].equals("--llm-tables")) {
+            List<Input> inputs = benchmarkInputs();
+            LlmPlan plan = new LlmPlan(inputs.size());
+            plan.verifyFile(LlmPlan.PUBLISHED);
+            List<BenchmarkRun> runs = new ArrayList<>();
+            for (String spec : plan.specs()) {
+                BenchmarkRun run = BenchmarkRun.replay(Paths.get(args[1], spec.replace('/', '-')), inputs);
+                run.verifyPlan(plan, spec);
+                runs.add(run);
+            }
+            BenchmarkRun.tables(runs).export(newDirectory(args[2]));
+        } else if (args.length == 2 && args[0].equals("--llm-suite")) {
+            List<Input> inputs = benchmarkInputs();
+            LlmPlan plan = new LlmPlan(inputs.size());
+            plan.verifyFile(LlmPlan.PUBLISHED);
+            suite(Paths.get(args[1]), plan.specs(), inputs, plan);
         } else if (args.length >= 3 && args[0].equals("--suite")) {
-            suite(Paths.get(args[1]), Arrays.copyOfRange(args, 2, args.length));
+            suite(Paths.get(args[1]), Arrays.copyOfRange(args, 2, args.length), benchmarkInputs(), null);
         } else if (args.length >= 4 && args[0].equals("--surface-tables")) {
             SurfaceComparison.compare(Arrays.copyOfRange(args, 2, args.length)).export(newDirectory(args[1]));
         } else if (args.length >= 3 && args[0].equals("--tables")) {
@@ -81,18 +102,22 @@ public class MainExcelLlamaParseOnly {
             }
             if (!ok) throw new IOException("Inspect smoke predictions before any benchmark.");
         } else if (args.length == 4 && args[0].equals("--run") && MODELS.containsKey(args[1])) {
-            MorphologyPrompt condition = MorphologyPrompt.valueOf(args[2]);
-            List<Input> inputs = benchmarkInputs();
-            LlamaTurkishWrapper client = new LlamaTurkishWrapper(MODELS.get(args[1]), condition);
-            JsonObject meta = benchmarkMeta(client.metadata(), inputs.size());
-            BenchmarkRun.run(Paths.get(args[3]), meta, inputs, client::predictOnce, null);
+            runLlm(args, benchmarkInputs(), null);
         } else {
             throw new IllegalArgumentException("Unknown arguments. Run without arguments for usage.");
         }
     }
 
+    private static void runLlm(String[] args, List<Input> inputs, LlmPlan fixed) throws Exception {
+        MorphologyPrompt condition = MorphologyPrompt.valueOf(args[2]);
+        LlamaTurkishWrapper client = new LlamaTurkishWrapper(MODELS.get(args[1]), condition);
+        JsonObject meta = benchmarkMeta(client.metadata(), inputs.size());
+        if (fixed != null) fixed.verifyRun(args[1], args[2], meta);
+        BenchmarkRun.run(Paths.get(args[3]), meta, inputs, client::predictOnce, null);
+    }
+
     /** Explicit selection only. Validate the whole plan before invoking any system. */
-    private static void suite(Path root, String[] specs) throws Exception {
+    private static void suite(Path root, String[] specs, List<Input> inputs, LlmPlan fixed) throws Exception {
         Map<String, String[]> commands = new LinkedHashMap<>();
         for (String spec : specs) {
             String[] parts = spec.split("=", 2);
@@ -115,14 +140,19 @@ public class MainExcelLlamaParseOnly {
         plan.add("systems", JSON.toJsonTree(specs));
         plan.addProperty("source_sha256", sourceHash());
         plan.addProperty("sha256", benchmarkHash());
+        if (fixed != null) plan.addProperty("llm_plan_sha256", RunJournal.hash(fixed.json()));
         RunJournal.writeOnce(root.resolve("plan.json"), PRETTY.toJson(plan) + "\n");
-        List<Input> inputs = benchmarkInputs();
         List<BenchmarkRun> runs = new ArrayList<>();
         for (Map.Entry<String, String[]> entry : commands.entrySet()) {
             Path dir = root.resolve(entry.getKey());
-            if (!Files.isRegularFile(dir.resolve("tables.xlsx"))) main(entry.getValue());
+            String[] command = entry.getValue();
+            if (!Files.isRegularFile(dir.resolve("tables.xlsx"))) {
+                if (command[0].equals("--run")) runLlm(command, inputs, fixed);
+                else main(command);
+            }
             BenchmarkRun run = BenchmarkRun.replay(dir, inputs);
-            run.verifySelection(entry.getValue(), plan.get("source_sha256").getAsString());
+            run.verifySelection(command, plan.get("source_sha256").getAsString());
+            if (fixed != null) run.verifyPlan(fixed, command[1] + "/" + command[2]);
             runs.add(run);
         }
         BenchmarkRun.tables(runs).export(root.resolve("comparison"));

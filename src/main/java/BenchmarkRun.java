@@ -53,6 +53,11 @@ final class BenchmarkRun {
         return manifest.has(name) ? manifest.get(name).getAsString() : "NA";
     }
 
+    void verifyPlan(LlmPlan plan, String spec) throws IOException {
+        String[] parts = spec.split("/", 2);
+        plan.verifyRun(parts[0], parts[1], manifest);
+    }
+
     void verifySelection(String[] command, String source) throws IOException {
         String expected = command[0].equals("--run")
                 ? MainExcelLlamaParseOnly.MODELS.get(command[1]) + "/" + command[2] : command[1];

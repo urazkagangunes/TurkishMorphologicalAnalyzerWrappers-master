@@ -18,7 +18,7 @@ final class PromptSensitivity {
     private static final String NA = "NA";
     private static final List<MorphologyPrompt> ONE = List.of(ONE_A, ONE_B, ONE_C);
     private static final List<MorphologyPrompt> FEW = List.of(FEW_A, FEW_B, FEW_C);
-    private enum Measure { COVERAGE, BENCHMARK, BARE_FORM, COMPLETE_JSON, SCHEMA_OK, ABSTAINED }
+    enum Measure { COVERAGE, BENCHMARK, BARE_FORM, COMPLETE_JSON, SCHEMA_OK, ABSTAINED }
 
     static final class Series {
         final String model;
@@ -28,6 +28,7 @@ final class PromptSensitivity {
         final List<Status> statuses = new ArrayList<>();
         final List<String> roots = new ArrayList<>();
         final EnumMap<Measure, BitSet> hits = new EnumMap<>(Measure.class);
+        final BitSet validOutputs = new BitSet();
 
         Series(String model, MorphologyPrompt condition, JsonObject meta) {
             this.model = model;
@@ -44,8 +45,9 @@ final class PromptSensitivity {
             inputs.add(input);
             statuses.add(prediction.status);
             roots.add(prediction.root == null ? NA : prediction.root);
-            boolean schema = prediction.status == Status.ANALYSIS || prediction.status == Status.ABSTAINED
-                    || prediction.status == Status.INVALID_EXPRESSION;
+            boolean valid = prediction.status == Status.ANALYSIS || prediction.status == Status.ABSTAINED;
+            validOutputs.set(i, valid);
+            boolean schema = valid || prediction.status == Status.INVALID_EXPRESSION;
             hits.get(Measure.COVERAGE).set(i, score.candidates > 0);
             hits.get(Measure.BENCHMARK).set(i, score.benchmarkPass);
             hits.get(Measure.BARE_FORM).set(i, score.firstMatch);
@@ -74,6 +76,12 @@ final class PromptSensitivity {
     private void include(Series other) throws IOException {
         if (conditions.put(other.condition, other) != null) throw new IOException("Repeated condition: " + other.condition);
         if (!base.settings.equals(other.settings)) throw new IOException("Incompatible model or runtime: " + base.model);
+    }
+
+    private void checkInputs(Series other) throws IOException {
+        if (!Objects.equals(base.settings.get("sha256"), other.settings.get("sha256"))) {
+            throw new IOException("Different benchmark files across LLM conditions");
+        }
         if (other.inputs.size() != base.inputs.size()) throw new IOException("Different case counts: " + base.model);
         for (int i = 0; i < base.inputs.size(); i++) {
             Input x = base.inputs.get(i), y = other.inputs.get(i);
@@ -87,6 +95,11 @@ final class PromptSensitivity {
         if (series.isEmpty()) return;
         Map<String, PromptSensitivity> models = new TreeMap<>();
         for (Series s : series) models.computeIfAbsent(s.model, k -> new PromptSensitivity(s)).include(s);
+        PromptSensitivity common = models.values().iterator().next();
+        for (Series s : series) common.checkInputs(s);
+        List<Series> ordered = models.values().stream().flatMap(m -> m.conditions.values().stream())
+                .collect(Collectors.toList());
+        LlmTables.add(tables, ordered, common.scopes, common.paired);
         List<List<Object>> design = new ArrayList<>(), sensitivity = new ArrayList<>();
         List<List<Object>> changes = new ArrayList<>(), macro = new ArrayList<>(), names = new ArrayList<>();
         for (PromptSensitivity model : models.values()) {
@@ -128,7 +141,7 @@ final class PromptSensitivity {
         return result;
     }
 
-    private static int intersection(BitSet population, BitSet hits) {
+    static int intersection(BitSet population, BitSet hits) {
         BitSet match = (BitSet) population.clone();
         match.and(hits);
         return match.cardinality();
