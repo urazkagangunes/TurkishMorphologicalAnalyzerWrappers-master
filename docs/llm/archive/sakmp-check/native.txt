@@ -1,0 +1,43 @@
+Aada
+
+İstanbul
+('\xc4\xb0stanbul[Noun]+[Prop]+[A3sg]+[Pnon]+[Nom]', 7.07421875)
+
+Hakkı
+('Hak[Noun]+[A3sg]+SH[P3sg]+[Nom]', 9.130859375)
+('Hak[Noun]+[A3sg]+[Pnon]+YH[Acc]', 11.205078125)
+('hak(I)[Noun]+[A3sg]+SH[P3sg]+[Nom]', 18.3212890625)
+('hak(I)[Noun]+[A3sg]+[Pnon]+YH[Acc]', 20.3955078125)
+('Hakk\xc4\xb1[Noun]+[Prop]+[A3sg]+[Pnon]+[Nom]', 14.4384765625)
+('hak[Adj]-[Noun]+[A3sg]+SH[P3sg]+[Nom]', 21.0888671875)
+('hak[Adj]-[Noun]+[A3sg]+[Pnon]+YH[Acc]', 21.99609375)
+
+abcler
+
+affı
+('af[Noun]+[A3sg]+SH[P3sg]+[Nom]', 10.3154296875)
+('af[Noun]+[A3sg]+[Pnon]+YH[Acc]', 12.3896484375)
+
+ağacı
+('a\xc4\x9fa\xc3\xa7[Noun]+[A3sg]+SH[P3sg]+[Nom]', 11.8291015625)
+('a\xc4\x9fa\xc3\xa7[Noun]+[A3sg]+[Pnon]+YH[Acc]', 13.9033203125)
+('a\xc4\x9fa[Noun]+[A3sg]+[Pnon]+[Nom]-CH[Noun+Agt]+[A3sg]+[Pnon]+[Nom]', 16.4462890625)
+('a\xc4\x9fa\xc3\xa7[Adj]-[Noun]+[A3sg]+SH[P3sg]+[Nom]', 21.0888671875)
+('a\xc4\x9fa\xc3\xa7[Adj]-[Noun]+[A3sg]+[Pnon]+YH[Acc]', 21.99609375)
+('A\xc4\x9fa[Noun]+[Prop]+[A3sg]+[Pnon]+[Nom]-CH[Noun+Agt]+[A3sg]+[Pnon]+[Nom]', 21.1220703125)
+
+gidiyor
+('git[Verb]+[Pos]+Hyor[Prog1]+[A3sg]', 9.68359375)
+
+diyor
+('de[Verb]+[Pos]+Hyor[Prog1]+[A3sg]', 8.8173828125)
+
+göğsü
+('g\xc3\xb6\xc4\x9f\xc3\xbcs[Noun]+[A3sg]+SH[P3sg]+[Nom]', 12.6240234375)
+('g\xc3\xb6\xc4\x9f\xc3\xbcs[Noun]+[A3sg]+[Pnon]+YH[Acc]', 14.6982421875)
+
+ahengi
+('Ahenk[Noun]+[Prop]+[A3sg]+SH[P3sg]+[Nom]', 18.5654296875)
+('ahenk[Noun]+[A3sg]+SH[P3sg]+[Nom]', 14.85546875)
+('ahenk[Noun]+[A3sg]+[Pnon]+YH[Acc]', 16.9296875)
+

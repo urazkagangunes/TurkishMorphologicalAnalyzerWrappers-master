@@ -61,6 +61,8 @@ mvn compile exec:java "-Dexec.args=--analyzer dilbaz runs/dilbaz"
 
 Local analyzer aliases are `dilbaz` and `zemberek`. The `sak` alias takes a compatible offline analysis file. For `trmorph` use the installed `.fst` file, for `google` use `scripts/google_morph_checked.py` and for `mortur` select the installed launcher. Pass the path as the final argument or as `alias=path` in a suite. See [analyzer output checks](analyzer-evidence.md) for installation assumptions, legacy launchers, Sak source coverage and failure handling. The `itu` alias calls the external service on every selected input. A full run would contact it for all 28,900 cases. The restricted historical table above uses only cached results.
 
+The [live SakMP worker](sakmp.md) uses `sakmp` with the path to `turkish.fst`. Its installation and ten-input compatibility check are separate from the full commands. The `sak` alias retains its offline behavior.
+
 ### Checkpoint rules
 
 * Keep the whole run directory outside `target`. The `runs/` tree is ignored by Git. Export selected research artifacts separately after checking distribution rights. Local paths in `plan.json` may need redaction.

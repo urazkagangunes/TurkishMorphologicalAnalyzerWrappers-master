@@ -19,6 +19,8 @@ Completed surface jobs write `analyzer-status.tsv` alongside `coverage.tsv` and 
 
 ## Adapter checks
 
+* **SakMP** uses the [original Linux parser](sakmp.md) for fresh analyses under the `sakmp` alias. Its ten-input check validates candidate order, weights and empty responses against the historical archive.
+
 * **ITUWeb** requires a successful HTTP exchange, the output area and one matching echoed token. Both `abcler abcler+?` and `abcler +?` yield zero candidates. A marker mixed with candidates, a missing result or an unexpected page stops the call. The [historical display](archive/origin/examples.tsv) for `IS_UU:2` remains unchanged. Live service availability and page layout require a separate check before an authorized run.
 * **TRMorph and MorTur** require one ordered block per input occurrence with the correct echo on each line. Repeated spellings remain separate. The reader recognizes Foma `word<TAB>+?` and HFST `word<TAB>word<TAB>+?`. Missing or extra blocks, bad fields and mixed markers stop the batch. The archived [60-input HFST probe](archive/mortur-probe/responses.json) contains 34 explicit unknowns and 26 inputs with candidates. The offline test checks every expression in order. It cannot classify all historical blanks.
 * **GoogleAnalyzer** uses the [ordered Python launcher](../../scripts/google_morph_checked.py) to return one JSON array per occurrence. For example, `["göl",[]]` records a successful empty result. Uncaught engine errors fail the process. The older unordered launcher can omit empty results. A missing key from that launcher stops the job because the cause is ambiguous.

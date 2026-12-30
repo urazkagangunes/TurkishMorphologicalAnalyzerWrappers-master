@@ -1,0 +1,11 @@
+block	token	status	candidates	exact
+1	Aada	EMPTY	0	true
+8874	İstanbul	ANALYSIS	1	true
+7712	Hakkı	ANALYSIS	7	true
+19062	abcler	EMPTY	0	true
+21221	affı	ANALYSIS	2	true
+21312	ağacı	ANALYSIS	6	true
+27625	gidiyor	ANALYSIS	1	true
+27969	diyor	ANALYSIS	1	true
+29111	göğsü	ANALYSIS	2	true
+29245	ahengi	ANALYSIS	3	true

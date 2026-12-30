@@ -39,6 +39,9 @@ TSV exports, archived comparisons and the separate word-list and corpus reports.
 The [analyzer output checks](docs/llm/analyzer-evidence.md) explain explicit unknowns,
 empty lookups, missing offline records, batch failures and the checked Google launcher.
 
+The [SakMP 1.0 setup and ten-input check](docs/llm/sakmp.md) covers the live
+`sakmp` worker and its comparison with the archived `sak` results.
+
 The [prompt sensitivity guide](docs/llm/prompt-sensitivity.md) explains the automatic
 A/B/C comparisons, paired changes, proper-name effects and offline export checks.
 

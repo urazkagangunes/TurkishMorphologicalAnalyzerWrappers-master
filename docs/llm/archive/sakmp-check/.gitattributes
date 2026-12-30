@@ -1,0 +1,4 @@
+# The last native record has the same blank delimiter as every preceding block.
+native.txt text eol=lf whitespace=-blank-at-eof
+*.tsv text eol=lf
+*.json text eol=lf
