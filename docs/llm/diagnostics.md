@@ -42,13 +42,15 @@ Completed `--run`, `--analyzer` and `--suite` jobs include the diagnostic tables
 mvn compile exec:java "-Dexec.args=--tables runs/diagnostic-report runs/dilbaz runs/qwen-one-b"
 ```
 
-**ErrorSummary** counts one outcome per committed input and system in each group, in `ALL` and in `WITHOUT_IS_OA`. The ten counts sum to the scope denominator. The original [benchmark predicate](scoring.md) independently determines `benchmark_failed` and `failed_pct`. In particular, a placeholder in a nonempty array can satisfy the historical coverage predicate even if no usable candidate exists. Read the following rules in priority order.
+**ErrorSummary** counts one outcome per committed input and system in each group, in `ALL` and in `WITHOUT_IS_OA`. The outcome counts sum to the scope denominator. The original [benchmark predicate](scoring.md) independently determines `benchmark_failed` and `failed_pct`. A placeholder in a nonempty array could satisfy the historical coverage predicate. [New analyzer checks](analyzer-evidence.md) reject invalid slots before scoring. Read the following rules in priority order.
 
 | Outcome | Observable condition |
 | --- | --- |
 | ABSTENTION | The LLM explicitly abstained in a valid response. |
 | FORMAT_ERROR | Truncation, invalid JSON, rejected schema or invalid expression. The status retains the specific reason. |
-| NO_ANALYSIS | No candidate has a nonblank root or expression. |
+| SOURCE_MISSING | The offline Sak source lacks a record for this spelling. |
+| EXPLICIT_UNKNOWN | The analyzer returned an explicit unknown marker. |
+| NO_ANALYSIS | No usable candidate remains and neither of the preceding conditions applies. |
 | COVERED | A usable candidate exists in IS_OA, IS_CA or IS_BILES. These groups have no reference root. |
 | REPRESENTATION_MISMATCH | A normalized full root matches but the original predicate fails. Normalization uses trimming, NFC and Turkish lowercasing. |
 | FIRST_MATCH | The original predicate passes and the first root matches after normalization. |

@@ -59,7 +59,7 @@ mvn compile exec:java "-Dexec.args=--run qwen ONE_B runs/qwen-one-b"
 mvn compile exec:java "-Dexec.args=--analyzer dilbaz runs/dilbaz"
 ```
 
-Local analyzer aliases are `dilbaz` and `zemberek`. The `sak` alias takes a compatible offline analysis file. The `trmorph`, `google` and `mortur` aliases take an installed launcher path as the final argument, or as `alias=path` in a suite. The launcher hash covers only that file. Record the underlying transducer and lexicon versions separately. TRMorph uses shared scratch filenames and must have an isolated install directory for concurrent jobs. The `itu` alias calls the external service on every selected input. A full run would contact it for all 28,900 cases. The restricted historical table above uses only cached results.
+Local analyzer aliases are `dilbaz` and `zemberek`. The `sak` alias takes a compatible offline analysis file. For `trmorph` use the installed `.fst` file, for `google` use `scripts/google_morph_checked.py` and for `mortur` select the installed launcher. Pass the path as the final argument or as `alias=path` in a suite. See [analyzer output checks](analyzer-evidence.md) for installation assumptions, legacy launchers, Sak source coverage and failure handling. The `itu` alias calls the external service on every selected input. A full run would contact it for all 28,900 cases. The restricted historical table above uses only cached results.
 
 ### Checkpoint rules
 
@@ -67,7 +67,7 @@ Local analyzer aliases are `dilbaz` and `zemberek`. The `sak` alias takes a comp
 * A file lock prevents concurrent writers to the same log. Each benchmark record stores a case ID, token, checksum and either the original LLM prediction or every analyzer candidate in order. The log is forced to disk after each record. A complete newline ends a committed record.
 * At restart the runner checks settings, source and input hashes, model digest or available resource fingerprint, and the saved ID/token sequence. It refuses inconsistent committed rows. An unterminated tail is preserved as an `interrupted-*.part` file and only that tail is removed from the journal. An in-flight request or the unsaved portion of a batch can run again.
 * Abstentions, malformed replies and truncated generations are completed outcomes. They remain in the unconditional denominator. A transport, API or analyzer failure writes a separate `failed-*.json` file and stops the run. Repeating the command retries the unfinished work. No complete table is published for a partial sequence.
-* A benchmark analyzer call uses up to 256 inputs, or one for ITU. Google and MorTur batches are split before a repeated spelling because these adapters group native results by spelling. A repeated physical input still counts separately.
+* A benchmark analyzer call uses up to 256 inputs, or one for ITU. Only the legacy unordered Google launcher needs a split before a repeated spelling. Every physical input counts separately.
 
 ## Report files and offline comparison
 
@@ -84,7 +84,7 @@ mvn compile exec:java "-Dexec.args=--tables runs/replay-a runs/dilbaz runs/qwen-
 | Metrics | Per-category counts and percentages, pooled totals and totals excluding IS_OA |
 | Averages | Numerators, denominators, micro and macro percentages, and numbers of contributing and available groups for each measure |
 | ProperNames | Coverage and original benchmark pass on all cases, only IS_OA and all other groups |
-| Candidates | Unparsed counts and percentages, candidate totals, mean candidates per input and covered input, multiple-candidate counts and rates |
+| Candidates | Unparsed counts and percentages among available records, source gaps, available counts, candidate totals, mean candidates per input and covered input, multiple-candidate counts and rates |
 | Format | LLM diagnostic counts including abstentions, malformed JSON, rejected schema, rejected expressions and truncation, plus completion and conditional rates |
 | Rankings | Comparison of at least two systems for coverage, benchmark pass and first/any bare-form recovery. Ties share a rank at the displayed precision. |
 | PromptSets, Sensitivity, PromptMacro | Completeness and fixed-shot A/B/C statistics by case and category weighting |
@@ -113,7 +113,7 @@ Use `lines` for one form per nonblank line, `types` for a one-column token file 
 
 `coverage.tsv` reports processed rows or occurrences, covered and unparsed counts and percentages. `runtime.tsv` adds candidate and batch counts, elapsed analyzer-call seconds and inputs per second. The journal stores 64-bit counts, batch input fingerprints, one-based unparsed input positions and elapsed nanoseconds. One unfinished batch may be repeated. Counts include each completed batch exactly once.
 
-For `lines`, the journal also stores each input and all returned candidates in order.
+The `analyzer-status.tsv` file separates covered inputs, empty results and explicit unknown markers. For `lines`, the journal also stores each input and all returned candidates in order.
 This adds disk space and checkpoint time. Use [the offline word-list comparison](diagnostics.md#pair-completed-word-list-runs)
 to produce SurfacePairs and SurfaceExamples for completed runs. The `types` and
 `whitespace` modes retain compact batch records.
