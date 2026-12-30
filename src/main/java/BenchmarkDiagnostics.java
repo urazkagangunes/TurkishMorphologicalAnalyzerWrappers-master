@@ -27,7 +27,8 @@ final class BenchmarkDiagnostics {
 
     enum Outcome {
         COVERED, FIRST_MATCH, ALTERNATIVE_CANDIDATE, TOLERANCE_ONLY,
-        REPRESENTATION_MISMATCH, ROOT_MISMATCH, ROOT_UNAVAILABLE, NO_ANALYSIS, FORMAT_ERROR, ABSTENTION
+        REPRESENTATION_MISMATCH, ROOT_MISMATCH, ROOT_UNAVAILABLE, NO_ANALYSIS, FORMAT_ERROR, ABSTENTION,
+        EXPLICIT_UNKNOWN, SOURCE_MISSING
     }
 
     private static String text(String value) {
@@ -46,12 +47,13 @@ final class BenchmarkDiagnostics {
         final int evidenceIndex;
         final boolean marker;
 
-        Entry(Input input, WordAnalyses analysis, BenchmarkScore score, Prediction prediction, boolean mortur) {
+        Entry(Input input, WordAnalyses analysis, BenchmarkScore score, Prediction prediction, boolean mortur,
+              boolean checked) {
             this.input = input;
             this.score = score;
             WordParse[] parses = analysis.Parses;
             WordParse first = parses.length == 0 ? null : parses[0];
-            status = prediction == null ? "ANALYZER" : prediction.status.name();
+            status = prediction != null ? prediction.status.name() : checked ? analysis.status().name() : "LEGACY";
             error = prediction == null ? NA : text(prediction.error);
             if (prediction != null && prediction.status != Status.ANALYSIS && prediction.raw != null) {
                 JsonObject envelope = JsonParser.parseString(prediction.raw).getAsJsonObject();
@@ -73,6 +75,8 @@ final class BenchmarkDiagnostics {
             marker = marked >= 0;
             if (prediction != null && prediction.status == Status.ABSTAINED) outcome = Outcome.ABSTENTION;
             else if (prediction != null && prediction.status != Status.ANALYSIS) outcome = Outcome.FORMAT_ERROR;
+            else if (score.sourceMissing) outcome = Outcome.SOURCE_MISSING;
+            else if (analysis.status() == WordAnalyses.Status.UNKNOWN) outcome = Outcome.EXPLICIT_UNKNOWN;
             else if (score.candidates == 0) outcome = Outcome.NO_ANALYSIS;
             else if (!score.hasReference) outcome = Outcome.COVERED;
             else if (score.anyMatch && !score.benchmarkPass) outcome = Outcome.REPRESENTATION_MISMATCH;
@@ -121,16 +125,22 @@ final class BenchmarkDiagnostics {
     }
 
     private final String system;
+    private final boolean checked;
     private final List<Entry> entries = new ArrayList<>();
     private final Map<String, Counts> counts = new LinkedHashMap<>();
     private final List<List<Object>> failures = new ArrayList<>();
 
     BenchmarkDiagnostics(String system) {
+        this(system, true);
+    }
+
+    BenchmarkDiagnostics(String system, boolean checked) {
         this.system = system;
+        this.checked = checked;
     }
 
     void add(Input input, WordAnalyses analysis, BenchmarkScore score, Prediction prediction) {
-        Entry item = new Entry(input, analysis, score, prediction, system.equals("mortur"));
+        Entry item = new Entry(input, analysis, score, prediction, system.equals("mortur"), checked);
         entries.add(item);
         counts.computeIfAbsent(input.CategoryID, k -> new Counts()).add(item);
         counts.computeIfAbsent("ALL", k -> new Counts()).add(item);
@@ -151,9 +161,12 @@ final class BenchmarkDiagnostics {
                     boolean llm = record.has("prediction");
                     JsonObject reason = llm ? record.getAsJsonObject("prediction") : record;
                     failures.add(List.of(system, file.getFileName().toString(), record.get("time").getAsString(),
-                            llm ? reason.get("status").getAsString() : "WRAPPER_ERROR",
+                            llm ? reason.get("status").getAsString()
+                                    : reason.has("kind") ? reason.get("kind").getAsString() : "WRAPPER_ERROR",
                             record.get(llm ? "id" : "first").getAsString(), llm ? 1 : record.get("batchSize").getAsInt(),
-                            reason.has("error") ? reason.get("error").getAsString() : NA));
+                            reason.has("error") ? reason.get("error").getAsString() : NA,
+                            record.has("token") ? record.get("token").getAsString() : NA,
+                            record.has("evidence") ? record.get("evidence").getAsString() : NA));
                 }
             }
         }
@@ -161,7 +174,7 @@ final class BenchmarkDiagnostics {
 
     static void attemptTable(ReviewTables tables, List<List<Object>> attempts) {
         if (!attempts.isEmpty()) tables.add("FailedAttempts", List.of("system", "file", "time", "kind",
-                "first_case_id", "batch_size", "reason"), attempts);
+                "first_case_id", "batch_size", "reason", "token", "evidence"), attempts);
     }
 
     static void tables(ReviewTables tables, List<BenchmarkDiagnostics> runs) throws IOException {

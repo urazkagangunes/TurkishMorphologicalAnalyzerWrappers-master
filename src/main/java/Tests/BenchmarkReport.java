@@ -54,7 +54,8 @@ public final class BenchmarkReport {
     public static final List<String> AVERAGES = List.of("system", "scope", "measure", "hits", "eligible",
             "micro_pct", "groups_used", "groups_total", "macro_pct");
     public static final List<String> CANDIDATES = List.of("system", "group", "n", "unparsed", "unparsed_pct",
-            "total_candidates", "mean_per_input", "mean_per_covered", "multiple", "multiple_pct");
+            "total_candidates", "mean_per_input", "mean_per_covered", "multiple", "multiple_pct",
+            "source_missing", "available");
 
     private enum Measure {
         COVERAGE(c -> c.covered, c -> c.n),
@@ -100,9 +101,13 @@ public final class BenchmarkReport {
 
     public List<List<Object>> candidates(String system) {
         List<List<Object>> result = new ArrayList<>();
-        groups.forEach((group, c) -> result.add(List.of(system, group, c.n, c.n - c.covered,
-                pct(c.n - c.covered, c.n), c.candidates, mean(c.candidates, c.n), mean(c.candidates, c.covered),
-                c.multiple, pct(c.multiple, c.n))));
+        groups.forEach((group, c) -> {
+            int available = c.n - c.missing;
+            int unparsed = available - c.covered;
+            result.add(List.of(system, group, c.n, unparsed, pct(unparsed, available),
+                    c.candidates, mean(c.candidates, c.n), mean(c.candidates, c.covered),
+                    c.multiple, pct(c.multiple, c.n), c.missing, available));
+        });
         return result;
     }
 
@@ -118,10 +123,11 @@ public final class BenchmarkReport {
 
     private static final class Counts {
         long candidates;
-        int n, covered, multiple, pass, paired, pairedCovered, first, any;
+        int n, missing, covered, multiple, pass, paired, pairedCovered, first, any;
 
         void add(BenchmarkScore score) {
             n++;
+            if (score.sourceMissing) missing++;
             candidates += score.candidates;
             if (score.candidates > 0) covered++;
             if (score.candidates > 1) multiple++;

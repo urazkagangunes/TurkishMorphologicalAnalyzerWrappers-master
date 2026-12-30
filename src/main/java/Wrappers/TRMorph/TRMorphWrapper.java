@@ -2,7 +2,8 @@ package Wrappers.TRMorph;
 
 import Wrappers.IExternalMorphologicalAnalyzer;
 import Wrappers.WordAnalyses;
-import Wrappers.WordParse;
+import Wrappers.TransducerOutput;
+import Wrappers.AnalyzerOutputException;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -24,106 +25,79 @@ public class TRMorphWrapper implements IExternalMorphologicalAnalyzer {
 
     }
 
+    @Override
     public WordAnalyses[] Analyze(List<String> words) {
-        String inFileName = "gokhan-in.txt";
-        Path inFilePath = Paths.get(TRMorphRootFolder, inFileName);
-        String outFileName = "gokhan-out.txt";
-        Path outFilePath = Paths.get(TRMorphRootFolder, outFileName);
-        WriteInputFile(words, inFilePath.toString());
-        Path launcherPath = Paths.get(TRMorphRootFolder, LauncherFileName);
-        try {
-            File launcher = launcherPath.toFile();
-            if (!launcher.exists()) {
-                throw new FileNotFoundException("Launcher not found: " + launcher.getAbsolutePath());
-            }
-            if (!launcher.canExecute()) {
-                launcher.setExecutable(true);
-            }
-
-            //ProcessBuilder pb = new ProcessBuilder();
-            //if (launcher.getName().endsWith(".sh")) {
-            //    pb.command("/bin/bash", launcher.getName());
-            //} else {
-            //    pb.command(launcher.getName());
-            //}
-            //String launcherName = launcher.getName().toLowerCase();
-
-            //Windows wsl ubuntu üzerinden çalıştırmak için
-            ProcessBuilder pb = new ProcessBuilder();
-            pb.directory(new File(this.TRMorphRootFolder));
-            pb.redirectErrorStream(true);
-
-            String name = launcher.getName().toLowerCase();
-            String absPath = launcher.getAbsolutePath();
-
+        Path root = Paths.get(TRMorphRootFolder).toAbsolutePath();
+        Path launcher = root.resolve(LauncherFileName);
+        if (LauncherFileName.toLowerCase(Locale.ROOT).endsWith(".fst")) {
+            return lookup(launcher, words);
+        }
+        Path input = root.resolve("gokhan-in.txt");
+        Path output = root.resolve("gokhan-out.txt");
+        // The installed WinLauncher uses fixed scratch names. Do not race a second writer.
+        try (java.nio.channels.FileChannel guard = java.nio.channels.FileChannel.open(
+                root.resolve(".trmorph.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+             java.nio.channels.FileLock lock = guard.tryLock()) {
+            if (lock == null) throw new IOException("TRMorph scratch directory is busy");
+            if (!Files.isRegularFile(launcher)) throw new FileNotFoundException(launcher.toString());
+            java.nio.file.attribute.FileTime before = Files.exists(output) ? Files.getLastModifiedTime(output) : null;
+            Files.write(input, String.join("\n", words).getBytes(StandardCharsets.UTF_8));
+            ProcessBuilder pb = new ProcessBuilder().directory(root.toFile()).redirectErrorStream(true);
+            String name = launcher.getFileName().toString().toLowerCase(Locale.ROOT);
             if (name.endsWith(".bat") || name.endsWith(".cmd")) {
-                // Windows: .bat/.cmd çalıştırmak için cmd.exe şart
-                pb.command("cmd.exe", "/c", absPath);
-            } else if (name.endsWith(".sh")) {
-                // WSL bash ile çalıştıracaksan (gerekirse)
-                pb.command("wsl", "bash", absPath);
-            } else {
-                pb.command(absPath);
-            }
+                pb.command("cmd.exe", "/c", launcher.toString());
+            } else if (name.endsWith(".sh") && File.separatorChar == '\\') {
+                pb.command("wsl.exe", "--exec", "bash", launcher.getFileName().toString());
+            } else pb.command(launcher.toString());
 
-            Process p = pb.start();
-            int exitCode = p.waitFor();
-            if (exitCode != 0) {
-                throw new IOException("TRmorph launcher exited with code " + exitCode + " (" + launcher.getName() + ")");
+            Process process = pb.start();
+            byte[] logs;
+            try (InputStream in = process.getInputStream()) { logs = in.readAllBytes(); }
+            int exit = process.waitFor();
+            if (exit != 0) throw new IOException("TRMorph launcher exit=" + exit + " " + new String(logs, StandardCharsets.UTF_8));
+            if (!Files.isRegularFile(output) || Files.getLastModifiedTime(output).equals(before)) {
+                throw new AnalyzerOutputException(AnalyzerOutputException.Kind.MISSING_OUTPUT, null,
+                        "TRMorph did not produce a fresh output file", null);
             }
-
-            String output = ReadOutputFile(outFilePath);
-            String[] strs = output.split("\n\n");
-            int wordCount = strs.length;
-            WordAnalyses[] wordAnalyses = new WordAnalyses[wordCount];
-            for (int i = 0; i < wordCount; i++) {
-                String rawLines = strs[i];
-                String[] lines = rawLines.split("\n");
-                int wordAnalysisCount = lines.length;
-                WordAnalyses word = new WordAnalyses(words.get(i));
-                word.RawExpression = rawLines;
-                ArrayList<WordParse> parses = new ArrayList<>();
-                for (int j = 0; j < wordAnalysisCount; j++) {
-                    if (lines[j].trim().isEmpty()) continue;
-                    String[] pair = lines[j].split("\t");
-                    if (pair.length < 2) continue;
-                    String expr = pair[1];
-                    if (expr.equals("+?")) continue;
-                    WordParse parse = new WordParse(expr);
-                    parse.Root = new TRMorphSegmenter().ExtractSegments(expr)[0];
-                    parses.add(parse);
-                }
-                word.Parses = parses.toArray(new WordParse[0]);
-                wordAnalyses[i] = word;
-            }
-            return wordAnalyses;
-
+            return parse(output, words);
         } catch (IOException | InterruptedException e) {
-            throw new RuntimeException("TRMorph çalıştırma hatası: " + e.getMessage(), e);
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            throw new RuntimeException("TRMorph: " + e.getMessage(), e);
         }
     }
 
-    private String ReadOutputFile(Path outFilePath) throws IOException {        //TODO: randomize filenames.
-        byte[] bytes = Files.readAllBytes(outFilePath);
-        return new String(bytes, StandardCharsets.UTF_8);
+    /** Run the same flookup command with private files, leaving the legacy scratch pair untouched. */
+    private static WordAnalyses[] lookup(Path fst, List<String> words) {
+        Path input = null, output = null;
+        try {
+            if (!Files.isRegularFile(fst)) throw new FileNotFoundException(fst.toString());
+            input = Files.createTempFile("trmorph-in-", ".txt");
+            output = Files.createTempFile("trmorph-out-", ".txt");
+            Files.write(input, (String.join("\n", words) + "\n").getBytes(StandardCharsets.UTF_8));
+            ProcessBuilder pb = new ProcessBuilder().directory(fst.getParent().toFile());
+            String file = "./" + fst.getFileName();
+            if (File.separatorChar == '\\') pb.command("wsl.exe", "-d", "Ubuntu", "--exec", "flookup", file);
+            else pb.command("flookup", file);
+            Process process = pb.redirectInput(input.toFile()).redirectOutput(output.toFile()).start();
+            byte[] logs;
+            try (InputStream in = process.getErrorStream()) { logs = in.readAllBytes(); }
+            int exit = process.waitFor();
+            if (exit != 0) throw new IOException("flookup exit=" + exit + " " + new String(logs, StandardCharsets.UTF_8));
+            return parse(output, words);
+        } catch (IOException | InterruptedException e) {
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            throw new RuntimeException("TRMorph: " + e.getMessage(), e);
+        } finally {
+            for (Path path : new Path[]{input, output}) {
+                if (path != null) try { Files.deleteIfExists(path); } catch (IOException ignored) { }
+            }
+        }
     }
 
-    private void WriteInputFile(List<String> words, String fileName){
-        BufferedWriter writer = null;
-        try {
-            writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(fileName), StandardCharsets.UTF_8));
-            for (int i = 0; i < words.size(); i++) {
-                writer.write(words.get(i));
-                if (i+1 != words.size()) writer.write("\n");        //if not the last line
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally{
-            if(writer != null) try {
-                writer.close();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+    private static WordAnalyses[] parse(Path output, List<String> words) throws IOException {
+        TRMorphSegmenter segmenter = new TRMorphSegmenter();
+        try (BufferedReader reader = Files.newBufferedReader(output)) {
+            return TransducerOutput.read(reader, words, false, expr -> segmenter.ExtractSegments(expr)[0]);
         }
     }
 }

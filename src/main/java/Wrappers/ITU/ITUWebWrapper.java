@@ -1,150 +1,124 @@
 package Wrappers.ITU;
 
-import Syntax.Segmenters.CharSegmenter;
+import Wrappers.AnalyzerOutputException;
 import Wrappers.IExternalMorphologicalAnalyzer;
 import Wrappers.WordAnalyses;
 import Wrappers.WordParse;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpHeaders;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
+import org.apache.http.Header;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.ByteArrayEntity;
-import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
 import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
 
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import static Wrappers.AnalyzerOutputException.Kind.*;
+
 public class ITUWebWrapper implements IExternalMorphologicalAnalyzer {
+    private static final String URL = "http://tools.nlp.itu.edu.tr/MorphAnalyzer";
+    private final int delayMs;
+    private String session;
 
-    private int MilisecondsBetweenRequests = 0;
-
-    public ITUWebWrapper(int milisecondsBetweenRequests) {
-        MilisecondsBetweenRequests = milisecondsBetweenRequests;
-    }
-    public ITUWebWrapper() {
-    }
-
-    private final String USER_AGENT = "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/67.0.3396.99 Safari/537.36";
-    private String JSESSIONID = null;     //4F35103CD3CF76A34FF9705603FAA204        //TODO: Session should be cached for some minutes 10,20. It should not be cached forever.
-
-    @Override
-    public void Init() {
-//        /
+    public ITUWebWrapper(int millisecondsBetweenRequests) {
+        delayMs = millisecondsBetweenRequests;
     }
 
-    @Override
-    public WordAnalyses[] Analyze(List<String> words) {     //TODO: Birden fazla word'ü aynı anda göndermenin yolunu bulamadım.
-        //Caching
-//        if (JSESSIONID == null){
-//            FetchSessionID();
-//            if (StringUtils.isEmpty(JSESSIONID)) throw new RuntimeException("There is a problem with getting JSESSIONID in initial fetching.");
-//        }
-        FetchSessionID();       //Checks for SessionID on before every request. REquires session id cache mechanism to reduce roundtrips.
+    public ITUWebWrapper() { this(0); }
 
-        //Fetch Expressions for Words
-        WordAnalyses[] analyses = new WordAnalyses[words.size()];
-        int i =0;
-        for (String word : words) {
-            String[] parseStrs = FetchWord(word);
-            WordParse[] parses = new WordParse[parseStrs.length];
-            int parseIndex = 0;
-            for (String parseStr : parseStrs) {
-                WordParse parse = new WordParse(parseStr);
-                if(!StringUtils.isEmpty(parseStr)) parse.Root = new CharSegmenter('+').Segment(parseStr.toString())[0];
-                parses[parseIndex] = parse;
-                parseIndex++;
+    @Override public void Init() { }
+
+    @Override public WordAnalyses[] Analyze(List<String> words) {
+        FetchSessionID();
+        WordAnalyses[] results = new WordAnalyses[words.size()];
+        for (int i = 0; i < words.size(); i++) {
+            String word = words.get(i);
+            results[i] = parse(word, FetchWord(word));
+        }
+        return results;
+    }
+
+    static WordAnalyses parse(String word, String[] fields) {
+        if (fields.length == 0) throw new AnalyzerOutputException(MISSING_OUTPUT, word, "Empty ITU result", null);
+        String raw = String.join(" ", fields);
+        WordParse[] parses = new WordParse[fields.length];
+        for (int i = 0; i < fields.length; i++) {
+            String expr = fields[i];
+            if (expr.equals("+?") || expr.equals(word + "+?")) {
+                if (fields.length != 1) throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Mixed ITU unknown marker", raw);
+                return WordAnalyses.noResult(word, WordAnalyses.Status.UNKNOWN, raw);
             }
-            analyses[i] = new WordAnalyses(word, parses);
-            i++;
-        }
-        return analyses;
-    }
-
-    protected void FetchSessionID(){
-        HttpClient client = HttpClientBuilder.create().build();
-        HttpPost post = new HttpPost("http://tools.nlp.itu.edu.tr/MorphAnalyzer");
-        //HttpPost post = new HttpPost("http://localhost:8888");      //fiddler'dan gönderdiği paketi görebilmek için şu adrese post et: http://localhost:8888
-
-        Sleep();
-        System.out.println("About to fetch JSESSIONID from " + post.getURI());
-
-        //Headers
-        post.addHeader("Upgrade-Insecure-Requests","1");
-        post.addHeader(HttpHeaders.USER_AGENT,USER_AGENT);
-
-        try {
-            HttpResponse response = client.execute(post);
-            String setCookie = response.getFirstHeader("Set-Cookie").getValue();
-            JSESSIONID = StringUtils.substringsBetween(setCookie,"JSESSIONID=",";")[0];
-            System.out.println("JSESSIONID: " + JSESSIONID);
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Fetch edilemedi.");
-        }
-    }
-
-    protected String[] FetchWord(String word){
-        HttpClient client = HttpClientBuilder.create().build();
-        HttpPost post = new HttpPost("http://tools.nlp.itu.edu.tr/MorphAnalyzer");
-        //HttpPost post = new HttpPost("http://localhost:8888");      //fiddler'dan gönderdiği paketi görebilmek için şu adrese post et: http://localhost:8888
-
-        System.out.println("About to fetch word '" + word + "' from " + post.getURI());
-
-        Sleep();
-
-        //Headers
-        post.addHeader(HttpHeaders.CONTENT_TYPE,"application/x-www-form-urlencoded");
-        post.addHeader("Upgrade-Insecure-Requests","1");
-        post.addHeader(HttpHeaders.USER_AGENT,USER_AGENT);
-        post.addHeader("Cookie","JSESSIONID=" + JSESSIONID);     //Session'ın arad bir expire olma problemi var. Önce anasayfaya req atıp session'ı takip etmek gerek.
-
-        //body
-        String body = "input=" + word + "&output";
-        try {
-            HttpEntity entity = new ByteArrayEntity(body.getBytes("UTF-8"));
-            post.setEntity(entity);
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-        }
-
-        try {
-            HttpResponse response = client.execute(post);
-            String rawHtml = EntityUtils.toString(response.getEntity());
-            String expr = ParseExpr(rawHtml);
-            String[] segments = expr.split("\r\n");
-            String[] parses = segments[1].split(" ");
-            String[] result = new String[parses.length-1];
-            for (int i = 0; i <result.length ; i++) {
-                result[i] =parses[i+1];
+            int plus = expr.indexOf('+');
+            if (plus <= 0 || expr.endsWith("+") || expr.contains("++") || expr.contains("+?")) {
+                throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Invalid ITU candidate", raw);
             }
-            //System.out.println("Fetched expr: " + expr);
-            return result;
-        } catch (Exception e) {
-            throw new RuntimeException("Fetch operation failed", e);
+            parses[i] = new WordParse(expr, expr.substring(0, plus));
         }
+        WordAnalyses result = new WordAnalyses(word, parses);
+        result.RawExpression = raw;
+        return result;
     }
 
-    protected void Sleep(){
-        if(MilisecondsBetweenRequests == 0) return;
+    static String[] output(String word, String html) {
+        Elements areas = Jsoup.parse(html).select("textarea");
+        if (areas.size() != 2) throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Unexpected ITU page", null);
+        String text = areas.get(1).wholeText().trim();
+        if (text.isEmpty()) throw new AnalyzerOutputException(MISSING_OUTPUT, word, "Empty ITU output area", null);
+        String[] lines = text.split("\\R");
+        if (lines.length != 1) throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Unexpected ITU line count", text);
+        String[] parts = text.split("\\s+", 2);
+        if (!parts[0].equals(word)) throw new AnalyzerOutputException(MISALIGNED_OUTPUT, word, "Different ITU token", text);
+        if (parts.length != 2) throw new AnalyzerOutputException(MISSING_OUTPUT, word, "Missing ITU expression", text);
+        return parts[1].split("\\s+");
+    }
 
+    protected void FetchSessionID() {
+        session = null;
+        post(null);
+        if (session == null) throw new IllegalStateException("No ITU session cookie");
+    }
+
+    protected String[] FetchWord(String word) {
+        return output(word, post(word));
+    }
+
+    private String post(String word) {
         try {
-            System.out.println("Gonna sleep for " + MilisecondsBetweenRequests + " miliseconds..");
-            Thread.sleep(MilisecondsBetweenRequests);
+            if (delayMs > 0) Thread.sleep(delayMs);
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("ITU request interrupted", e);
         }
-    }
-
-    protected String ParseExpr(String html) throws IOException {
-        Document doc = Jsoup.parse(html);
-        Elements textAreas = doc.select("textarea");
-        return textAreas.get(1).ownText();
+        HttpPost request = new HttpPost(URL);
+        request.setConfig(RequestConfig.custom().setConnectTimeout(15000).setSocketTimeout(60000).build());
+        if (word != null) {
+            request.setHeader("Cookie", "JSESSIONID=" + session);
+            request.setEntity(new UrlEncodedFormEntity(List.of(new BasicNameValuePair("input", word),
+                    new BasicNameValuePair("output", "")), StandardCharsets.UTF_8));
+        }
+        try (CloseableHttpClient client = HttpClients.createDefault();
+             CloseableHttpResponse response = client.execute(request)) {
+            int code = response.getStatusLine().getStatusCode();
+            if (code != 200) throw new IOException("ITU HTTP " + code);
+            if (word == null) {
+                for (Header cookie : response.getHeaders("Set-Cookie")) {
+                    String pair = cookie.getValue().split(";", 2)[0].trim();
+                    if (pair.startsWith("JSESSIONID=") && pair.length() > 11) session = pair.substring(11);
+                }
+                return "";
+            }
+            if (response.getEntity() == null) throw new IOException("Missing ITU response body");
+            return EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }

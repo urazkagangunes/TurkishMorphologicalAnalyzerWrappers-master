@@ -1,8 +1,9 @@
 package Wrappers.MorTur;
 
 import Wrappers.IExternalMorphologicalAnalyzer;
+import Wrappers.AnalyzerOutputException;
 import Wrappers.WordAnalyses;
-import Wrappers.WordParse;
+import Wrappers.TransducerOutput;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -66,8 +67,9 @@ public class MorTurWrapper implements IExternalMorphologicalAnalyzer {
             if (exit != 0) {
                 throw new IOException("MorTur launcher exit=" + exit + "\nLOGS:\n" + logs);
             }
-            if (!Files.exists(outFilePath)) {
-                throw new IOException("Output file not created: " + outFilePath + "\nLOGS:\n" + logs);
+            if (!Files.isRegularFile(outFilePath)) {
+                throw new AnalyzerOutputException(AnalyzerOutputException.Kind.MISSING_OUTPUT,
+                        null, "No MorTur output file", logs);
             }
 
             // DEBUG: path + ilk satırlar
@@ -86,57 +88,21 @@ public class MorTurWrapper implements IExternalMorphologicalAnalyzer {
                 }
             }
 
-            // word -> analyses (order korunsun)
-            Map<String, List<String>> map = new LinkedHashMap<>();
-            for (String w : words) map.put(w, new ArrayList<>());
-
-            // OUTPUT'u streaming oku
+            WordAnalyses[] result;
             try (BufferedReader br = Files.newBufferedReader(outFilePath, StandardCharsets.UTF_8)) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    line = line.trim();
-                    if (line.isEmpty()) continue;
-
-                    Split s = splitLine(line);
-                    if (s == null) continue;
-
-                    // unknown => parse yok
-                    if (s.unknown) continue;
-
-                    map.computeIfAbsent(s.word, k -> new ArrayList<>()).add(s.analysis);
-                }
-            }
-
-            MorTurSegmenter seg = new MorTurSegmenter();
-
-            WordAnalyses[] result = new WordAnalyses[words.size()];
-            for (int i = 0; i < words.size(); i++) {
-                String w = words.get(i);
-                List<String> analyses = map.getOrDefault(w, Collections.emptyList());
-
-                WordParse[] parses = new WordParse[analyses.size()];
-                for (int j = 0; j < analyses.size(); j++) {
-                    String expr = analyses.get(j);
-                    WordParse parse = new WordParse(expr);
-                    parse.Root = seg.ExtractRoot(expr);
-                    parses[j] = parse;
-                }
-
-                WordAnalyses wa = new WordAnalyses(w, parses);
-                wa.RawExpression = String.join("\n", analyses);
-                result[i] = wa;
-            }
-
-            // cleanup
-            if (!KeepTempFiles) {
-                try { Files.deleteIfExists(inFilePath); } catch (IOException ignored) {}
-                try { Files.deleteIfExists(outFilePath); } catch (IOException ignored) {}
+                result = TransducerOutput.read(br, words, true, new MorTurSegmenter()::ExtractRoot);
             }
 
             return result;
 
         } catch (IOException | InterruptedException e) {
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             throw new RuntimeException("MorTur çalıştırma hatası: " + e.getMessage(), e);
+        } finally {
+            if (!KeepTempFiles) {
+                try { Files.deleteIfExists(inFilePath); } catch (IOException ignored) {}
+                try { Files.deleteIfExists(outFilePath); } catch (IOException ignored) {}
+            }
         }
     }
 
@@ -149,63 +115,6 @@ public class MorTurWrapper implements IExternalMorphologicalAnalyzer {
                 w.write(words.get(i));
                 if (i + 1 != words.size()) w.write("\n"); // LF
             }
-        }
-    }
-
-    /**
-     * HFST/MorTur çıktısı:
-     *  - Normal:   word \t analysis
-     *  - Normal+:  word \t analysis \t weight
-     *  - Unknown:  word \t word \t +?
-     *
-     * Burada 3. kolonu okuyup +? yakalıyoruz.
-     */
-    private static Split splitLine(String line) {
-        String[] p = line.split("\t");
-        if (p.length >= 2) {
-            String w = p[0].trim();
-            String analysis = p[1].trim();
-
-            boolean unknown = false;
-
-            // 3. kolon varsa (+? ya da weight)
-            if (p.length >= 3) {
-                String third = p[2].trim();
-                if (third.contains("+?")) unknown = true;
-            }
-
-            // bazen +? analysis içinde de olabilir
-            if (analysis.contains("+?")) unknown = true;
-
-            // ek güvenlik: gerçek analizler genelde <...> içerir
-            // (unknown satırında analysis kelimenin kendisi olur, < içermez)
-            if (!analysis.contains("<")) unknown = true;
-
-            if (w.isEmpty() || analysis.isEmpty()) return null;
-            return new Split(w, analysis, unknown);
-        }
-
-        // space fallback (nadiren)
-        int sp = line.indexOf(' ');
-        if (sp > 0) {
-            String w = line.substring(0, sp).trim();
-            String analysis = line.substring(sp + 1).trim();
-            boolean unknown = analysis.contains("+?") || !analysis.contains("<");
-            if (w.isEmpty() || analysis.isEmpty()) return null;
-            return new Split(w, analysis, unknown);
-        }
-
-        return null;
-    }
-
-    private static class Split {
-        final String word;
-        final String analysis;
-        final boolean unknown;
-        Split(String word, String analysis, boolean unknown) {
-            this.word = word;
-            this.analysis = analysis;
-            this.unknown = unknown;
         }
     }
 

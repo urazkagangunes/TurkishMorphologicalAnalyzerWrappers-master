@@ -17,6 +17,7 @@ public final class BenchmarkScore {
     private static final Locale TURKISH = Locale.forLanguageTag("tr-TR");
 
     public final boolean hasReference;
+    public final boolean sourceMissing;
     public final int candidates;
     public final boolean firstMatch;
     public final boolean anyMatch;
@@ -65,6 +66,7 @@ public final class BenchmarkScore {
     BenchmarkScore(WordAnalyses analysis, String reference, int tolerance) {
         WordParse[] parses = analysis == null ? null : analysis.Parses;
         hasReference = reference != null;
+        sourceMissing = analysis != null && analysis.status() == WordAnalyses.Status.SOURCE_MISSING;
         String expected = hasReference ? normalize(reference) : null;
         String alternate = hasReference && tolerance > 0 ? StringHelper.RemoveLastChars(reference, tolerance) : null;
         // The legacy coverage-only oracle tested array length, even for placeholder slots.

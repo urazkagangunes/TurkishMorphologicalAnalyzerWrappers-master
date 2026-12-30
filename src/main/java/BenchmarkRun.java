@@ -1,6 +1,7 @@
 import Tests.*;
 import Tests.LlamaParseOnlyRunner.Input;
 import Wrappers.*;
+import Wrappers.GoogleAnalyzer.GoogleAnalyzerWrapper;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper.Prediction;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper.Status;
@@ -11,6 +12,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import static Wrappers.AnalyzerOutputException.Kind.*;
 
 /** The same validated rows drive checkpoint recovery, offline scoring and paper tables. */
 final class BenchmarkRun {
@@ -43,7 +45,7 @@ final class BenchmarkRun {
             promptSeries = null;
             system = meta.get("analyzer").getAsString();
         }
-        diagnostics = new BenchmarkDiagnostics(system);
+        diagnostics = new BenchmarkDiagnostics(system, meta.has("analyzer_evidence"));
     }
 
     private String field(String name) {
@@ -90,9 +92,7 @@ final class BenchmarkRun {
             count("ALL", result.status);
             if (!input.CategoryID.equals("IS_OA")) count("WITHOUT_IS_OA", result.status);
         } else {
-            WordParse[] parses = JSON.fromJson(row.get("parses"), WordParse[].class);
-            if (parses == null) throw new IOException("Missing candidates at " + input.id);
-            analysis = new WordAnalyses(input.token, parses);
+            analysis = restore(row, manifest.has("analyzer_evidence"), system.equals("sak"));
         }
         BenchmarkScore score = BenchmarkScore.evaluate(input, analysis);
         diagnostics.add(input, analysis, score, result);
@@ -149,8 +149,7 @@ final class BenchmarkRun {
                     for (WordAnalyses analysis : batch) {
                         Input current = inputs.get(i++);
                         JsonObject row = key(current);
-                        row.add("parses", JSON.toJsonTree(analysis.Parses));
-                        if (analysis.RawExpression != null) row.addProperty("raw", analysis.RawExpression);
+                        saveAnalysis(row, analysis, true);
                         run.accept(current, row);
                         journal.append(row);
                     }
@@ -162,36 +161,102 @@ final class BenchmarkRun {
         }
     }
 
+    static void saveAnalysis(JsonObject row, WordAnalyses analysis, boolean includeNativeCandidates) {
+        row.addProperty("analyzer_status", analysis.status().name());
+        row.add("parses", JSON.toJsonTree(analysis.Parses));
+        if (analysis.RawExpression != null && (includeNativeCandidates || analysis.Parses.length == 0)) {
+            row.addProperty("raw", analysis.RawExpression);
+        }
+    }
+
+    static WordAnalyses restore(JsonObject row, boolean required, boolean allowMissingSource) throws IOException {
+        String token = row.get("token").getAsString();
+        WordParse[] parses = JSON.fromJson(row.get("parses"), WordParse[].class);
+        if (parses == null) throw new IOException("Missing candidates for " + token);
+        if (!row.has("analyzer_status")) {
+            if (required) throw new IOException("Missing analyzer status for " + token);
+            return new WordAnalyses(token, parses);
+        }
+        try {
+            WordAnalyses.Status status = WordAnalyses.Status.valueOf(row.get("analyzer_status").getAsString());
+            String raw = row.has("raw") ? row.get("raw").getAsString() : null;
+            if ((status == WordAnalyses.Status.ANALYSIS) != (parses.length > 0)) {
+                throw new IOException("Inconsistent analyzer status for " + token);
+            }
+            WordAnalyses result = parses.length > 0 ? new WordAnalyses(token, parses)
+                    : WordAnalyses.noResult(token, status, raw);
+            result.RawExpression = raw;
+            validate(result, token, allowMissingSource);
+            return result;
+        } catch (IllegalArgumentException | AnalyzerOutputException e) {
+            throw new IOException("Invalid saved analyzer evidence for " + token, e);
+        }
+    }
+
+    private static void validate(WordAnalyses result, String word, boolean allowMissingSource) {
+        if (result == null || result.Parses == null) {
+            throw new AnalyzerOutputException(MISSING_OUTPUT, word, "Missing result or candidate array", null);
+        }
+        if (!word.equals(result.Word)) {
+            throw new AnalyzerOutputException(MISALIGNED_OUTPUT, word, "Wrong result token", result.Word);
+        }
+        if (result.status() == WordAnalyses.Status.SOURCE_MISSING && !allowMissingSource) {
+            throw new AnalyzerOutputException(MISSING_SOURCE, word, "Missing entry in offline source", null);
+        }
+        if ((result.status() == WordAnalyses.Status.ANALYSIS) != (result.Parses.length > 0)
+                || (result.status() == WordAnalyses.Status.UNKNOWN
+                    && (result.RawExpression == null || !result.RawExpression.contains("+?")))
+                || (result.status() == WordAnalyses.Status.SOURCE_MISSING && result.RawExpression != null)) {
+            throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Inconsistent evidence", result.RawExpression);
+        }
+        for (WordParse parse : result.Parses) {
+            if (parse == null || parse.Expression == null || parse.Expression.trim().isEmpty()
+                    || parse.Expression.trim().endsWith("+?")) {
+                throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Invalid candidate",
+                        parse == null ? null : parse.Expression);
+            }
+        }
+    }
+
     static WordAnalyses[] analyze(IExternalMorphologicalAnalyzer analyzer, List<String> words,
                                   RunJournal journal, String id) throws IOException {
         try {
             WordAnalyses[] results;
-            if (analyzer instanceof Wrappers.GoogleAnalyzer.GoogleAnalyzerWrapper
-                    || analyzer instanceof Wrappers.MorTur.MorTurWrapper) {
-                // These adapters group outputs by spelling. Repeated keys would pool candidate lists.
+            if (analyzer instanceof GoogleAnalyzerWrapper && ((GoogleAnalyzerWrapper) analyzer).usesLegacyOutput()) {
+                // The legacy Google adapter groups outputs by spelling.
                 results = new WordAnalyses[words.size()];
                 for (int start = 0; start < words.size();) {
                     Set<String> keys = new HashSet<>();
                     int end = start;
                     while (end < words.size() && keys.add(words.get(end))) end++;
                     WordAnalyses[] part = analyzer.Analyze(words.subList(start, end));
-                    if (part == null || part.length != end - start) throw new IOException("Wrong sub-batch length");
+                    if (part == null || part.length != end - start) {
+                        throw new AnalyzerOutputException(MISALIGNED_OUTPUT, words.get(start), "Wrong sub-batch length", null);
+                    }
                     System.arraycopy(part, 0, results, start, part.length);
                     start = end;
                 }
             } else results = analyzer.Analyze(words);
-            if (results == null || results.length != words.size()) throw new IOException("Wrong batch length");
+            if (results == null || results.length != words.size()) {
+                throw new AnalyzerOutputException(MISALIGNED_OUTPUT, words.get(0), "Wrong batch length", null);
+            }
+            boolean sakBenchmark = "benchmark".equals(journal.original.get("mode").getAsString())
+                    && "sak".equals(journal.original.get("analyzer").getAsString());
             for (int i = 0; i < words.size(); i++) {
-                if (results[i] == null || results[i].Parses == null || !words.get(i).equals(results[i].Word)) {
-                    throw new IOException("Invalid analyzer result at batch position " + i);
-                }
+                validate(results[i], words.get(i), sakBenchmark);
             }
             return results;
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             JsonObject error = new JsonObject();
             error.addProperty("first", id);
             error.addProperty("batchSize", words.size());
             error.addProperty("error", e.toString());
+            if (e instanceof AnalyzerOutputException) {
+                AnalyzerOutputException output = (AnalyzerOutputException) e;
+                error.addProperty("kind", output.kind.name());
+                if (output.token != null) error.addProperty("token", output.token);
+                if (output.evidence != null) error.addProperty("evidence", output.evidence);
+            }
             journal.failure(error);
             throw new IOException("Uncommitted batch starting at " + id, e);
         }
@@ -260,11 +325,11 @@ final class BenchmarkRun {
             versions.add(List.of(run.system, run.field("commit"), run.field("dirty"), run.field("source_sha256"),
                     run.field("sha256"), run.field("java"), run.field("artifact"), run.field("artifact_sha256"),
                     run.field("resource"), run.field("resource_sha256"), run.field("ollama"), run.field("digest"),
-                    run.field("condition"), run.field("batch")));
+                    run.field("condition"), run.field("batch"), run.field("analyzer_evidence")));
         }
         tables.add("Versions", List.of("system", "commit", "dirty", "source_sha256", "input_sha256", "java",
                 "library", "library_sha256", "resource", "resource_sha256", "ollama", "model_digest",
-                "condition", "batch_size"), versions);
+                "condition", "batch_size", "analyzer_evidence"), versions);
         List<List<Object>> examples = new ArrayList<>();
         for (BenchmarkRun run : runs) examples.addAll(run.examples);
         tables.add("Examples", List.of("system", "case_id", "input", "reference", "pass_rule",

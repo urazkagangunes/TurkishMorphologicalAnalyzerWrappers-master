@@ -3,6 +3,11 @@ package Wrappers.GoogleAnalyzer;
 import Wrappers.IExternalMorphologicalAnalyzer;
 import Wrappers.WordAnalyses;
 import Wrappers.WordParse;
+import Wrappers.AnalyzerOutputException;
+import com.google.gson.*;
+import com.google.gson.stream.JsonReader;
+
+import static Wrappers.AnalyzerOutputException.Kind.*;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -22,114 +27,137 @@ public class GoogleAnalyzerWrapper implements IExternalMorphologicalAnalyzer {
     @Override
     public void Init() { }
 
+    public boolean usesLegacyOutput() {
+        return !LauncherFileName.toLowerCase(Locale.ROOT).endsWith(".py");
+    }
+
     @Override
     public WordAnalyses[] Analyze(List<String> words) {
-        String runId = UUID.randomUUID().toString().replace("-", "");
-        String inFileName = "gokhan-in-" + runId + ".txt";
-        String outFileName = "gokhan-out-" + runId + ".txt";
-
-        Path inFilePath = Paths.get(GoogleAnalyzerRootFolder, inFileName);
-        Path outFilePath = Paths.get(GoogleAnalyzerRootFolder, outFileName);
-        Path launcherPath = Paths.get(GoogleAnalyzerRootFolder, LauncherFileName);
-
+        Path folder = Paths.get(GoogleAnalyzerRootFolder).toAbsolutePath();
+        Path launcher = folder.resolve(LauncherFileName);
+        boolean checked = !usesLegacyOutput();
+        String id = UUID.randomUUID().toString().replace("-", "");
+        Path input = folder.resolve("gokhan-in-" + id + ".txt");
+        Path output = folder.resolve("gokhan-out-" + id + ".txt");
         try {
-            writeInputFileLF(words, inFilePath);
-
-            File launcher = launcherPath.toFile();
-            if (!launcher.exists()) {
-                throw new FileNotFoundException("Launcher not found: " + launcher.getAbsolutePath());
+            if (!Files.isRegularFile(launcher)) throw new FileNotFoundException(launcher.toString());
+            Files.write(input, String.join("\n", words).getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE_NEW);
+            ProcessBuilder pb = new ProcessBuilder().directory(folder.toFile());
+            if (checked) {
+                if (File.separatorChar == '\\') {
+                    pb.command("wsl.exe", "-d", "Ubuntu", "-u", "ubuntu_user", "--exec",
+                            "/home/ubuntu_user/.pyenv/versions/3.9.19/bin/python", "-I", "-B", "-X", "utf8",
+                            launcher.getFileName().toString());
+                } else pb.command("python3", "-B", "-X", "utf8", launcher.toString());
+                pb.redirectInput(input.toFile()).redirectOutput(output.toFile());
+            } else {
+                pb.command("cmd.exe", "/c", launcher.toString(), input.getFileName().toString(), output.getFileName().toString());
+                pb.redirectErrorStream(true);
             }
-
-            ProcessBuilder pb = new ProcessBuilder();
-            pb.directory(new File(GoogleAnalyzerRootFolder));
-            pb.redirectErrorStream(true);
-
-            String absPath = launcher.getAbsolutePath();
-            pb.command("cmd.exe", "/c", absPath, inFileName, outFileName);
-
-            long t0 = System.currentTimeMillis();
-            Process p = pb.start();
-            String logs = readFully(p.getInputStream());
-            int exit = p.waitFor();
-            long t1 = System.currentTimeMillis();
-
-            System.out.println("      [GoogleWrapper] launcher ms=" + (t1 - t0) +
-                    " | batchSize=" + words.size());
-
-            if (exit != 0) {
-                throw new IOException("GoogleLauncher exit=" + exit + "\nLOGS:\n" + logs);
+            Process process = pb.start();
+            byte[] logs;
+            try (InputStream in = checked ? process.getErrorStream() : process.getInputStream()) {
+                logs = in.readAllBytes();
             }
-
-            if (!Files.exists(outFilePath)) {
-                throw new IOException("Output file not created: " + outFilePath + "\nLOGS:\n" + logs);
+            int exit = process.waitFor();
+            if (exit != 0) throw new IOException("Google launcher exit=" + exit + " " + new String(logs, StandardCharsets.UTF_8));
+            if (!Files.isRegularFile(output)) {
+                throw new AnalyzerOutputException(MISSING_OUTPUT, null, "No Google output file", null);
             }
-
-            // === PARSE MANTIĞIN AYNEN KORUNDU ===
-            Map<String, List<String>> map = new LinkedHashMap<>();
-            for (String w : words) map.put(w, new ArrayList<>());
-
-            try (BufferedReader br = Files.newBufferedReader(outFilePath, StandardCharsets.UTF_8)) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    line = line.trim();
-                    if (line.isEmpty()) continue;
-
-                    int sp = line.indexOf(' ');
-                    if (sp <= 0) continue;
-
-                    String w = line.substring(0, sp).trim();
-                    String analysis = line.substring(sp + 1).trim();
-                    map.computeIfAbsent(w, k -> new ArrayList<>()).add(analysis);
-                }
+            try (BufferedReader reader = Files.newBufferedReader(output)) {
+                return checked ? readChecked(reader, words) : readLegacy(reader, words);
             }
-
-            GoogleAnalyzerSegmenter seg = new GoogleAnalyzerSegmenter();
-
-            WordAnalyses[] result = new WordAnalyses[words.size()];
-            for (int i = 0; i < words.size(); i++) {
-                String w = words.get(i);
-                List<String> analyses = map.getOrDefault(w, Collections.emptyList());
-
-                WordParse[] parses = new WordParse[analyses.size()];
-                for (int j = 0; j < analyses.size(); j++) {
-                    String expr = analyses.get(j);
-                    WordParse parse = new WordParse(expr);
-                    parse.Root = seg.ExtractRoot(expr);
-                    parses[j] = parse;
-                }
-
-                WordAnalyses wa = new WordAnalyses(w, parses);
-                wa.RawExpression = String.join("\n", analyses);
-                result[i] = wa;
-            }
-
-            // cleanup (best-effort)
-            try { Files.deleteIfExists(inFilePath); } catch (IOException ignored) {}
-            try { Files.deleteIfExists(outFilePath); } catch (IOException ignored) {}
-
-            return result;
-
         } catch (IOException | InterruptedException e) {
-            throw new RuntimeException("GoogleAnalyzer çalıştırma hatası: " + e.getMessage(), e);
-        }
-    }
-
-    private static void writeInputFileLF(List<String> words, Path filePath) throws IOException {
-        Files.createDirectories(filePath.getParent());
-        try (BufferedWriter w = Files.newBufferedWriter(filePath, StandardCharsets.UTF_8,
-                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING)) {
-            for (int i = 0; i < words.size(); i++) {
-                w.write(words.get(i));
-                if (i + 1 != words.size()) w.write("\n");
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            throw new RuntimeException("GoogleAnalyzer: " + e.getMessage(), e);
+        } finally {
+            for (Path path : List.of(input, output)) {
+                try { Files.deleteIfExists(path); } catch (IOException ignored) { }
             }
         }
     }
 
-    private static String readFully(InputStream is) throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
-        int n;
-        while ((n = is.read(buf)) != -1) baos.write(buf, 0, n);
-        return baos.toString(StandardCharsets.UTF_8);
+    private static WordParse candidate(String word, String expr) {
+        int start = expr.indexOf('[');
+        if (start < 1 || expr.indexOf(']', start) <= start + 1 || expr.contains("+?")
+                || (!expr.endsWith("]") && !expr.endsWith(")"))) {
+            throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Invalid Google analysis", expr);
+        }
+        boolean inTag = false;
+        for (int i = start; i < expr.length(); i++) {
+            char ch = expr.charAt(i);
+            if (ch != '[' && ch != ']') continue;
+            if (inTag == (ch == '[') || (ch == ']' && expr.charAt(i - 1) == '[')) {
+                throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Invalid Google tag", expr);
+            }
+            inTag = ch == '[';
+        }
+        if (inTag) throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Unclosed Google tag", expr);
+        String root = new GoogleAnalyzerSegmenter().ExtractRoot(expr);
+        if (root == null || root.isEmpty()) {
+            throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Missing Google root", expr);
+        }
+        return new WordParse(expr, root);
+    }
+
+    /** The checked launcher preserves occurrence order and always emits an array, even for zero analyses. */
+    static WordAnalyses[] readChecked(BufferedReader reader, List<String> words) throws IOException {
+        WordAnalyses[] results = new WordAnalyses[words.size()];
+        for (int i = 0; i < words.size(); i++) {
+            String word = words.get(i);
+            String line = reader.readLine();
+            if (line == null) throw new AnalyzerOutputException(MISSING_OUTPUT, word, "Missing Google row", null);
+            try (JsonReader json = new JsonReader(new StringReader(line))) {
+                json.setStrictness(Strictness.STRICT);
+                json.beginArray();
+                if (json.peek() != com.google.gson.stream.JsonToken.STRING || !word.equals(json.nextString())) {
+                    throw new AnalyzerOutputException(MISALIGNED_OUTPUT, word, "Unexpected Google token", line);
+                }
+                json.beginArray();
+                List<WordParse> parses = new ArrayList<>();
+                while (json.hasNext()) {
+                    if (json.peek() != com.google.gson.stream.JsonToken.STRING) throw new IOException("Expected expression");
+                    parses.add(candidate(word, json.nextString()));
+                }
+                json.endArray();
+                json.endArray();
+                if (json.peek() != com.google.gson.stream.JsonToken.END_DOCUMENT) throw new IOException("Extra data");
+                results[i] = new WordAnalyses(word, parses.toArray(new WordParse[0]));
+                results[i].RawExpression = line;
+            } catch (IOException | IllegalStateException e) {
+                throw new AnalyzerOutputException(MALFORMED_OUTPUT, word, "Invalid Google record", line);
+            }
+        }
+        String extra = reader.readLine();
+        if (extra != null) throw new AnalyzerOutputException(MISALIGNED_OUTPUT, null, "Extra Google row", extra);
+        return results;
+    }
+
+    // The old unordered CLI omits zero-candidate inputs. Absence cannot prove a successful query.
+    static WordAnalyses[] readLegacy(BufferedReader reader, List<String> words) throws IOException {
+        Map<String, List<WordParse>> map = new LinkedHashMap<>();
+        for (String word : words) {
+            if (map.put(word, new ArrayList<>()) != null) {
+                throw new AnalyzerOutputException(MISALIGNED_OUTPUT, word, "Repeated key in legacy Google batch", null);
+            }
+        }
+        String line;
+        while ((line = reader.readLine()) != null) {
+            if (line.trim().isEmpty()) continue;
+            int split = line.indexOf(' ');
+            if (split <= 0) throw new AnalyzerOutputException(MALFORMED_OUTPUT, null, "Invalid Google row", line);
+            String word = line.substring(0, split);
+            if (!map.containsKey(word)) throw new AnalyzerOutputException(MISALIGNED_OUTPUT, word, "Extra Google key", line);
+            map.get(word).add(candidate(word, line.substring(split + 1).trim()));
+        }
+        WordAnalyses[] results = new WordAnalyses[words.size()];
+        for (int i = 0; i < words.size(); i++) {
+            String word = words.get(i);
+            List<WordParse> parses = map.get(word);
+            if (parses.isEmpty()) throw new AnalyzerOutputException(MISSING_OUTPUT, word,
+                    "Legacy Google output is ambiguous. Use scripts/google_morph_checked.py", null);
+            results[i] = new WordAnalyses(word, parses.toArray(new WordParse[0]));
+        }
+        return results;
     }
 }

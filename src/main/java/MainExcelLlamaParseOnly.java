@@ -140,6 +140,7 @@ public class MainExcelLlamaParseOnly {
 
     private static IExternalMorphologicalAnalyzer analyzer(JsonObject meta, String name, String resource) throws Exception {
         meta.addProperty("analyzer", name);
+        meta.addProperty("analyzer_evidence", 1);
         meta.addProperty("batch", name.equals("itu") ? 1 : 256);
         if (resource != null) {
             Path path = Paths.get(resource).toAbsolutePath().normalize();
@@ -168,7 +169,7 @@ public class MainExcelLlamaParseOnly {
                     return new Wrappers.ITU.ITUWebWrapper(2000);
             }
         }
-        throw new IllegalArgumentException("Use dilbaz, zemberek, itu, sak FILE or trmorph/google/mortur LAUNCHER");
+        throw new IllegalArgumentException("Use dilbaz, zemberek, itu, sak FILE, trmorph FST, google PY or an installed launcher");
     }
 
     private static Path newDirectory(String name) throws IOException {
@@ -219,7 +220,7 @@ public class MainExcelLlamaParseOnly {
         meta.addProperty("started", Instant.now().toString());
         meta.addProperty("java", System.getProperty("java.version"));
         meta.addProperty("commit", git("rev-parse", "HEAD"));
-        meta.addProperty("dirty", !git("status", "--porcelain", "--", "pom.xml", "src",
+        meta.addProperty("dirty", !git("status", "--porcelain", "--", "pom.xml", "src", "scripts/google_morph_checked.py",
                 "Resources/Tests/cases3.xlsx").isEmpty());
         return meta;
     }

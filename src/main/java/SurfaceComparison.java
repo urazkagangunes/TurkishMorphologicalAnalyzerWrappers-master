@@ -11,6 +11,7 @@ import java.util.*;
 /** Stream aligned word-list outputs. Repeated tokens have different occurrence IDs. */
 final class SurfaceComparison implements Closeable {
     private final String system, input, hash;
+    private final boolean checked;
     private final long n, covered;
     private final BufferedReader reader;
     private JsonArray records = new JsonArray();
@@ -25,6 +26,7 @@ final class SurfaceComparison implements Closeable {
         if (!meta.has("word_list_evidence") || !meta.get("mode").getAsString().equals("surface")
                 || !meta.get("format").getAsString().equals("lines")) throw new IOException("Missing word-list records: " + dir);
         system = meta.get("analyzer").getAsString();
+        checked = meta.has("analyzer_evidence");
         input = meta.get("input").getAsString();
         hash = meta.get("sha256").getAsString();
         List<String> lines = Files.readAllLines(dir.resolve("coverage.tsv"));
@@ -55,8 +57,7 @@ final class SurfaceComparison implements Closeable {
             offset = 0;
         }
         JsonObject record = records.get(offset++).getAsJsonObject();
-        return new WordAnalyses(record.get("token").getAsString(),
-                BenchmarkRun.JSON.fromJson(record.get("parses"), WordParse[].class));
+        return BenchmarkRun.restore(record, checked, false);
     }
 
     @Override public void close() throws IOException { reader.close(); }
@@ -109,7 +110,8 @@ final class SurfaceComparison implements Closeable {
                     WordParse first = values[i].Parses.length == 0 ? null : values[i].Parses[0];
                     examples.add(List.of(base.input, id, values[i].Word, runs.get(i).system, counts[i],
                             first == null || first.Expression == null ? "NA" : first.Expression,
-                            first == null || first.Root == null ? "NA" : first.Root));
+                            first == null || first.Root == null ? "NA" : first.Root,
+                            runs.get(i).checked ? values[i].status().name() : "LEGACY"));
                 }
             }
         }
@@ -128,7 +130,7 @@ final class SurfaceComparison implements Closeable {
         result.add("SurfacePairs", List.of("input", "sha256", "left", "right", "n", "both_covered",
                 "left_only", "right_only", "neither"), summary);
         result.add("SurfaceExamples", List.of("input", "occurrence_id", "token", "system", "candidates",
-                "first_expression", "first_root"), examples);
+                "first_expression", "first_root", "analyzer_status"), examples);
         return result;
     }
 }
