@@ -5,6 +5,7 @@ import Wrappers.LlamaTurkish.LlamaTurkishWrapper;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper.Prediction;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper.Status;
 import Wrappers.LlamaTurkish.MorphologyPrompt;
+import Wrappers.Sak.SakMPWrapper;
 import com.google.gson.*;
 
 import java.io.*;
@@ -28,9 +29,16 @@ public class MainExcelLlamaParseOnly {
             System.out.println("--suite ROOT SYSTEM... (e.g. dilbaz llama/ZERO qwen/ONE_A)");
             System.out.println("--surface-tables OUT DIR1 DIR2 [DIR...]");
             System.out.println("--mortur-rescore OUT (offline, archived expressions only)");
+            System.out.println("--sakmp-check OUT FST (only ten fixed inputs) | --analyzer sakmp DIR FST");
             System.out.println("--benchmark-lexicons OUT (offline membership check only)");
             System.out.println("--wordlist-lexicons OUT (offline membership of inferred bases)");
             System.out.println("Conditions: " + Arrays.toString(MorphologyPrompt.values()));
+        } else if (args.length == 3 && args[0].equals("--sakmp-check")) {
+            JsonObject meta = metadata(new JsonObject(), "sakmp-check");
+            meta.remove("journal");
+            try (IExternalMorphologicalAnalyzer system = analyzer(meta, "sakmp", args[2])) {
+                SakMPCheck.run(newDirectory(args[1]), meta, system);
+            }
         } else if (args.length == 2 && args[0].equals("--wordlist-lexicons")) {
             BenchmarkLexicons.wordListSnapshot(newDirectory(args[1]));
         } else if (args.length == 2 && args[0].equals("--benchmark-lexicons")) {
@@ -50,12 +58,14 @@ public class MainExcelLlamaParseOnly {
         } else if ((args.length == 3 || args.length == 4) && args[0].equals("--analyzer")) {
             List<Input> inputs = benchmarkInputs();
             JsonObject meta = benchmarkMeta(new JsonObject(), inputs.size());
-            IExternalMorphologicalAnalyzer system = analyzer(meta, args[1], args.length == 4 ? args[3] : null);
-            BenchmarkRun.run(Paths.get(args[2]), meta, inputs, null, system);
+            try (IExternalMorphologicalAnalyzer system = analyzer(meta, args[1], args.length == 4 ? args[3] : null)) {
+                BenchmarkRun.run(Paths.get(args[2]), meta, inputs, null, system);
+            }
         } else if ((args.length == 5 || args.length == 6) && args[0].equals("--surface")) {
             JsonObject meta = metadata(new JsonObject(), "surface");
-            IExternalMorphologicalAnalyzer system = analyzer(meta, args[1], args.length == 6 ? args[5] : null);
-            SurfaceRun.run(Paths.get(args[4]), meta, args[2], Paths.get(args[3]), system);
+            try (IExternalMorphologicalAnalyzer system = analyzer(meta, args[1], args.length == 6 ? args[5] : null)) {
+                SurfaceRun.run(Paths.get(args[4]), meta, args[2], Paths.get(args[3]), system);
+            }
         } else if (args.length == 3 && args[0].equals("--score")) {
             score(Paths.get(args[1]), Paths.get(args[2]), benchmarkInputs());
         } else if (args.length == 2 && args[0].equals("--prompts")) {
@@ -94,7 +104,7 @@ public class MainExcelLlamaParseOnly {
                 cmd = new String[]{"--run", model[0], MorphologyPrompt.valueOf(model[1]).name(), folder};
             } else if (List.of("dilbaz", "zemberek", "itu").contains(label) && parts.length == 1) {
                 cmd = new String[]{"--analyzer", label, folder};
-            } else if (List.of("sak", "trmorph", "google", "mortur").contains(label)
+            } else if (List.of("sak", "sakmp", "trmorph", "google", "mortur").contains(label)
                     && parts.length == 2 && Files.isRegularFile(Paths.get(parts[1]))) {
                 cmd = new String[]{"--analyzer", label, folder, parts[1]};
             } else throw new IllegalArgumentException("Invalid suite entry: " + spec);
@@ -149,6 +159,11 @@ public class MainExcelLlamaParseOnly {
             String folder = path.getParent().toString(), file = path.getFileName().toString();
             switch (name) {
                 case "sak": return new Wrappers.Sak.SakOfflineWrapper(path.toString());
+                case "sakmp":
+                    meta.addProperty("artifact", "TurkishMorphology.so");
+                    meta.addProperty("artifact_sha256", RunJournal.hash(path.resolveSibling("TurkishMorphology.so")));
+                    meta.addProperty("worker_sha256", RunJournal.hash(SakMPWrapper.WORKER));
+                    return new SakMPWrapper(path, meta);
                 case "trmorph": return new Wrappers.TRMorph.TRMorphWrapper(folder, file);
                 case "google": return new Wrappers.GoogleAnalyzer.GoogleAnalyzerWrapper(folder, file);
                 case "mortur":
@@ -169,7 +184,7 @@ public class MainExcelLlamaParseOnly {
                     return new Wrappers.ITU.ITUWebWrapper(2000);
             }
         }
-        throw new IllegalArgumentException("Use dilbaz, zemberek, itu, sak FILE, trmorph FST, google PY or an installed launcher");
+        throw new IllegalArgumentException("Use dilbaz, zemberek, itu, sak FILE, sakmp FST, trmorph FST, google PY or an installed launcher");
     }
 
     private static Path newDirectory(String name) throws IOException {
@@ -221,7 +236,7 @@ public class MainExcelLlamaParseOnly {
         meta.addProperty("java", System.getProperty("java.version"));
         meta.addProperty("commit", git("rev-parse", "HEAD"));
         meta.addProperty("dirty", !git("status", "--porcelain", "--", "pom.xml", "src", "scripts/google_morph_checked.py",
-                "Resources/Tests/cases3.xlsx").isEmpty());
+                "scripts/sakmp_worker.py", "Resources/Tests/cases3.xlsx").isEmpty());
         return meta;
     }
 

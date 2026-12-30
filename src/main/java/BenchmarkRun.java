@@ -2,6 +2,7 @@ import Tests.*;
 import Tests.LlamaParseOnlyRunner.Input;
 import Wrappers.*;
 import Wrappers.GoogleAnalyzer.GoogleAnalyzerWrapper;
+import Wrappers.Sak.SakMPWrapper;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper.Prediction;
 import Wrappers.LlamaTurkish.LlamaTurkishWrapper.Status;
@@ -58,6 +59,11 @@ final class BenchmarkRun {
         if (!system.equals(expected) || !field("source_sha256").equals(source)
                 || (!llm && command.length == 4 && !RunJournal.hash(Paths.get(command[3])).equals(field("resource_sha256")))) {
             throw new IOException("Saved run does not match selection: " + expected);
+        }
+        if (system.equals("sakmp") && (command.length != 4
+                || !RunJournal.hash(SakMPWrapper.WORKER).equals(field("worker_sha256"))
+                || !RunJournal.hash(Paths.get(command[3]).resolveSibling("TurkishMorphology.so")).equals(field("artifact_sha256")))) {
+            throw new IOException("SakMP library or worker differs from the saved run");
         }
     }
 

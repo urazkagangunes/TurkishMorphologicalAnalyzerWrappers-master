@@ -2,7 +2,9 @@ package Wrappers;
 
 import java.util.List;
 
-public interface IExternalMorphologicalAnalyzer {
+public interface IExternalMorphologicalAnalyzer extends AutoCloseable {
+
+    @Override default void close() { }
 
     default String systemName() {
         return getClass().getSimpleName();
