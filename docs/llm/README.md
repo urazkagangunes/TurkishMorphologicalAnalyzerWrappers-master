@@ -32,6 +32,10 @@ python docs/llm/summarize.py docs/llm/smoke/llama docs/llm/smoke/qwen docs/llm/s
 
 ## Controlled prompt comparison
 
+The [fixed LLM design](llm-evaluation.md) covers three models and seven conditions.
+It describes offline plan export, conditional scoring and comparisons between models
+on the same inputs. The [plan](plan/llm-plan.json) uses the archived model digests.
+
 The [sensitivity analysis](prompt-sensitivity.md) pairs outcomes within the same model.
 It includes an offline comparison command, output definitions and a draft methods paragraph.
 

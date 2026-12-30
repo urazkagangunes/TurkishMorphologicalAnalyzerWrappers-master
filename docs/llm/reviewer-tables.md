@@ -50,7 +50,7 @@ mvn compile exec:java "-Dexec.args=--suite runs/comparison-a dilbaz zemberek lla
 
 This example selects five conditions. Each entry runs on the same complete workbook. The chosen order is saved in `plan.json`. Each selected system produces a directory with its own tables. The suite automatically builds `comparison/tables.xlsx` and the corresponding TSV files after every selected system has finished. To continue after shutdown, open the project and repeat the identical command with the same folder. Completed systems are replayed locally. No operating-system startup service is installed.
 
-For a different suite, use a new root. Select each desired combination explicitly with `llama`, `qwen` or `aya` followed by a slash and one of `ZERO`, `ONE_A`, `ONE_B`, `ONE_C`, `FEW_A`, `FEW_B`, `FEW_C`. All 21 combinations would require 606,900 initial requests. The sample command above is illustrative and does not specify the final study design.
+For a different suite, use a new root. Select each desired combination explicitly with `llama`, `qwen` or `aya` followed by a slash and one of `ZERO`, `ONE_A`, `ONE_B`, `ONE_C`, `FEW_A`, `FEW_B`, `FEW_C`. The [fixed LLM design](llm-evaluation.md) specifies all 21 combinations and 606,900 initial requests. Its [offline commands](llm-evaluation.md#offline-commands) export the plan or rebuild the results from completed logs.
 
 The same execution path supports single-system commands.
 
@@ -88,6 +88,10 @@ mvn compile exec:java "-Dexec.args=--tables runs/replay-a runs/dilbaz runs/qwen-
 | ProperNames | Coverage and original benchmark pass on all cases, only IS_OA and all other groups |
 | Candidates | Unparsed counts and percentages among available records, source gaps, available counts, candidate totals, mean candidates per input and covered input, multiple-candidate counts and rates |
 | Format | LLM diagnostic counts including abstentions, malformed JSON, rejected schema, rejected expressions and truncation, plus completion and conditional rates |
+| LlmOutputs | Valid and invalid responses, accepted analyses and abstentions by model, condition and scope |
+| LlmBenchmark | Pass rates over all inputs, valid responses and accepted analyses with [explicit denominators](llm-evaluation.md#reading-the-results) |
+| LlmRoots | Normalized bare-form recovery over eligible reference cases, including rates conditional on valid responses and accepted analyses |
+| ModelPairs | [Matched comparisons](llm-evaluation.md#paired-model-comparisons) between models under the same prompt, including joint outcomes and percentage-point differences |
 | Rankings | Comparison of at least two systems for coverage, benchmark pass and first/any bare-form recovery. Ties share a rank at the displayed precision. |
 | PromptSets, Sensitivity, PromptMacro | Completeness and fixed-shot A/B/C statistics by case and category weighting |
 | PairedChanges, NameEffect, PromptCases | Gains and losses on matched IDs, contribution of proper names, and case-level outcomes for every available condition |
